@@ -613,7 +613,7 @@
 
   /* ---------- AI 游戏实验室 ---------- */
   .games { background: rgba(26, 25, 38, 0.72); border-top: 1px solid var(--line); }
-  .game-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; margin-top: 34px; align-items: start; }
+  .game-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; margin-top: 34px; align-items: stretch; }
   .game-card {
     background: #1A1926;
     border: 1px solid var(--line);
@@ -622,6 +622,7 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
+    justify-content: space-between;   /* 同一行的两张卡等高，内容少的那张把余量摊进间距 */
   }
   .game-head { display: flex; flex-direction: column; gap: 8px; }
   .game-tag { font-size: 11px; letter-spacing: 0.1em; color: var(--accent); }
@@ -635,7 +636,8 @@
     border-radius: 10px;
     touch-action: none;
   }
-  #tetris-canvas { width: 210px; height: 420px; flex: 0 0 auto; }
+  #tetris-canvas { width: 240px; height: 480px; flex: 0 0 auto; }
+  #tetris-cands { display: block; width: 100%; height: auto; border-radius: 8px; background: #12111B; border: 1px solid var(--line); }
   #plane-canvas { width: 100%; max-width: 340px; height: auto; aspect-ratio: 380 / 460; flex: 1 1 auto; }
   .game-side { flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; min-width: 0; justify-content: space-between; }
   .side-note { margin: 0; font-size: 10.5px; line-height: 1.65; color: var(--ink-soft); }
@@ -673,6 +675,34 @@
     cursor: pointer;
   }
   .pad button:active { background: rgba(155, 140, 255, 0.2); }
+  /* ---- 手动模式的方向键盘（GAME 04 / 05） ---- */
+  .dpad {
+    display: none;                 /* 桌面用键盘；触屏宽度下才露出来（同 GAME 01 的 .pad） */
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(2, 34px);
+    gap: 6px;
+    justify-content: center;
+    margin: 2px 0 4px;
+  }
+  .dpad button {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #15141F;
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .dpad button:hover { background: rgba(155, 140, 255, 0.14); border-color: rgba(155, 140, 255, 0.5); }
+  .dpad button:active { background: rgba(155, 140, 255, 0.3); }
+  .dpad button:nth-child(1) { grid-column: 2; grid-row: 1; }
+  .dpad button:nth-child(2) { grid-column: 1; grid-row: 2; }
+  .dpad button:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .dpad button:nth-child(4) { grid-column: 3; grid-row: 2; }
+  .game-card .mode-note { font-size: 11.5px; line-height: 1.7; color: var(--ink-soft); }
+  .game-card .mode-note b { color: var(--ink); font-weight: 500; }
   .ledger { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #15141F; font-size: 12.5px; }
   .ledger-title { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 8px; }
   .ledger-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; color: var(--ink-soft); }
@@ -715,12 +745,64 @@
   .lw-row.is-hot b, .lw-row.is-hot span { color: #F2F1F7; }
   .learn-flash { animation: learn-flash 0.5s ease; }
   @keyframes learn-flash { from { box-shadow: 0 0 0 1px rgba(155, 140, 255, 0.7); } to { box-shadow: 0 0 0 1px rgba(155, 140, 255, 0); } }
+  /* ---- GAME 03：训练思路说明 ---- */
+  .train-note { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 11px; }
+  .tn-title { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.09em; color: var(--accent); }
+  .tf-row { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; }
+  .tf-step { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px 11px; background: #15141F; }
+  .tf-step::after { content: '→'; position: absolute; right: -13px; top: 50%; transform: translateY(-50%); font-size: 13px; line-height: 1; color: rgba(155, 140, 255, 0.85); }
+  .tf-step:last-child::after { content: none; }
+  .tf-no { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.08em; color: var(--accent); }
+  .tf-step b { display: block; font-size: 13px; font-weight: 500; color: var(--ink); margin: 3px 0 5px; }
+  .tf-step p { margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--ink-soft); }
+  .tf-step code { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink); }
+  .tf-loop { margin: -2px 0 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.05em; color: var(--ink-soft); text-align: center; }
+  .feat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .feat-item { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; background: rgba(255, 255, 255, 0.028); }
+  .feat-item b { display: flex; justify-content: flex-start; align-items: baseline; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ink); }
+  .feat-item b code { font-family: var(--font-mono); font-size: 9.5px; font-weight: 400; color: var(--accent); }
+  .feat-item span { display: block; margin-top: 3px; font-size: 11px; line-height: 1.65; color: var(--ink-soft); }
+  .why-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .why-item { border-left: 2px solid var(--accent-dim, rgba(155, 140, 255, 0.45)); padding: 1px 0 1px 10px; }
+  .why-item b { display: block; font-size: 12px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+  .why-item p { margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--ink-soft); }
+  .train-note .tn-foot { margin: 0; font-size: 11.5px; line-height: 1.75; color: var(--ink-soft); }
+  .train-note .tn-foot code { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink); }
+  .train-note .tn-foot strong { color: var(--ink); font-weight: 500; }
+
+  /* ---- GAME 04 / 05：训练迷你面板 ---- */
+  .train-mini { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  #snake-chart, #pac-chart, #plane-chart { display: block; width: 100%; height: auto; border-radius: 8px; background: #12111B; border: 1px solid var(--line); }
+  .train-note.compact { margin-top: 14px; }
+  .train-note.compact .why-grid { grid-template-columns: 1fr; gap: 8px; }
+  .train-note.compact .why-item p { font-size: 11px; line-height: 1.65; }
+
+  @media (hover: none), (max-width: 640px) {
+    .dpad { display: grid; }          /* 触屏 / 窄屏才露出方向盘，鼠标环境用键盘 */
+  }
+  @media (max-width: 640px) {
+    #snake-canvas { width: 100%; max-width: 300px; height: auto; aspect-ratio: 1 / 1; margin: 0 auto; }
+    #pac-canvas { width: 100%; max-width: 330px; height: auto; margin: 0 auto; }
+  }
+
   @media (max-width: 1100px) {
     .game-grid { grid-template-columns: 1fr; }
     #plane-canvas { max-width: 100%; }
     .learn-grid { grid-template-columns: 1fr; }
+    .tf-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tf-step::after { content: none; }
+    .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .why-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
+    .train-note { gap: 10px; }
+    .tf-row { grid-template-columns: 1fr; gap: 14px; }
+    .tf-step::after { content: '↓'; right: auto; left: 50%; top: auto; bottom: -13px; transform: translateX(-50%); }
+    .feat-grid { grid-template-columns: 1fr; gap: 6px; }
+    .feat-item { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 3px 9px; align-items: start; padding: 7px 10px; }
+    .feat-item b { display: flex; flex-wrap: wrap; gap: 0 5px; justify-content: flex-start; }
+    .feat-item span { margin-top: 0; }
+    .tn-foot { font-size: 11px; }
     .game-card { padding: 18px; }
     .game-stage { flex-direction: column; align-items: stretch; }
     #tetris-canvas { width: 100%; max-width: 230px; height: auto; aspect-ratio: 1 / 2; margin: 0 auto; }
@@ -852,7 +934,7 @@
       </div>
       <div class="board-head">
         <h2 id="map-title">一页五块，从认识我到亲手做实验。</h2>
-        <p class="board-intro">从「我是谁」到「我怎么学」，再到可以动手的 MLP 实验和三个 AI 小游戏。学习收获已并入 AI 工具箱，点标签或卡片可直接跳转。</p>
+        <p class="board-intro">从「我是谁」到「我怎么学」，再到可以动手的 MLP 实验和五个 AI 小游戏。学习收获已并入 AI 工具箱，点标签或卡片可直接跳转。</p>
       </div>
 
       <nav class="section-tabs" aria-label="板块快捷导航">
@@ -891,7 +973,7 @@
         <a class="board-card" href="#games">
           <span class="board-index">MAP 05</span>
           <h3>AI 游戏实验室</h3>
-          <p>三个能直接玩的 Canvas 小游戏：俄罗斯方块用「搜索 + 手写评价函数」，打飞机用「候选动作评估」，第三个不给规则、只给奖励，权重全靠自己试错学出来。</p>
+          <p>五个能直接玩的 Canvas 小游戏：俄罗斯方块用「搜索 + 手写评价函数」，打飞机用「候选评估 + 权重搜索」，后三个不给规则、只给奖励，权重全靠自己试错学出来。</p>
           <span class="board-go">开始试玩 →</span>
         </a>
       </div>
@@ -1427,11 +1509,11 @@
         <span class="mono" style="color: var(--accent);">05 / AI GAME LAB</span>
         <span class="rule"></span>
       </div>
-      <h2 id="games-title">三个小游戏：AI 是怎么「观察」「决策」和「学习」的</h2>
-      <p class="lede">参照《人工智能概论》第 33 章「AI 游戏」：智能体先<b>观察</b>局面，再在候选<b>动作</b>里挑一个，用<b>评价</b>判断好坏。前两个 AI 的评价规则都是我手写的，第三个干脆不写规则——只给它一条奖励「消行」，让它自己打、自己比、自己改。三个都能切回手动，用同一套规则直接比。</p>
+      <h2 id="games-title">五个小游戏：AI 是怎么「观察」「决策」和「学习」的</h2>
+      <p class="lede">参照《人工智能概论》第 33 章「AI 游戏」：智能体先<b>观察</b>局面，再在候选<b>动作</b>里挑一个，用<b>评价</b>判断好坏。前两个 AI 的评价规则是我手写的；后三个不写规则——只给一条奖励（消行 / 吃到果实 / 吃豆得分），让它们自己打、自己比、自己改。<b>前两个和最后两个都能一键切回手动</b>：同一套规则、同一张开局，你和它分开记分，直接比。（GAME 03 学完的权重会装到 GAME 01 的棋盘上，在那里和它对打。）</p>
 
       <div class="game-grid">
-        <article class="game-card">
+        <article class="game-card" id="tetris-card">
           <div class="game-head">
             <span class="mono game-tag">GAME 01 · 搜索 + 评价函数</span>
             <h3>AI 俄罗斯方块</h3>
@@ -1449,7 +1531,19 @@
               <div class="stat split"><span>消行 AI / 我</span><strong id="t-split">0 / 0</strong></div>
               <div class="stat"><span>落块</span><strong id="t-pieces">0</strong></div>
               <div class="stat"><span>堆叠层高</span><strong id="t-height">0</strong></div>
-              <p class="side-note" id="t-weight-note">当前权重：手写 Dellacherie（6 项）。可以等 GAME 03 学完，把学到的权重装到这块棋盘上。</p>
+              <p class="side-note" id="t-weight-note">当前权重：手写 Dellacherie（6 项非零，共 8 项）。可以等 GAME 03 学完，把学到的权重装到这块棋盘上。</p>
+            </div>
+          </div>
+          <div class="train-mini">
+            <div class="learn-head">
+              <span class="mono">搜索空间 · 这一块的每一种落法</span>
+              <span class="gen" id="t-evals">—</span>
+            </div>
+            <canvas id="tetris-cands" width="560" height="140" aria-label="搜索空间柱状图：每种落法由评价函数打出的分数，最高的一根会被选中"></canvas>
+            <div class="learn-legend">
+              <span><i style="background:#9B8CFF;"></i>被选中的落法</span>
+              <span><i style="background:rgba(255,255,255,0.26);"></i>其余落法</span>
+              <span>分数区间 <b id="t-score-range">—</b></span>
             </div>
           </div>
           <div class="pad">
@@ -1467,13 +1561,24 @@
             <div class="ledger-title">AI 这一步的评估账本</div>
             <div class="ledger-row"><span>等待落子…</span><b>—</b></div>
           </div>
+          <div class="lw-head"><span class="mono">权重 8 项 · 负号=扣分，正号=加分</span><span class="mono" id="t-wtag">手写值</span></div>
+          <div class="learn-weights" id="t-weights"></div>
+          <div class="train-note compact">
+            <div class="tn-title">训练思路 · 为什么这一关是「搜索」，不是「学习」</div>
+            <div class="why-grid">
+              <div class="why-item"><b>「搜」的是这一步的所有可能</b><p>一块方块最多 34 种落法（几种旋转 × 10 列落点），它全部落到底、全部打分、选最高分。它不预测未来，只把眼前这一步摊开比完——搜索的作用，就是把「无穷的棋局」压成一张能算完的清单。</p></div>
+              <div class="why-item"><b>「评价」是人给的价值观</b><p>消一行 +3.42，留一个空洞 −7.90，堆高一格 −4.50……这 8 个系数里 6 个是 Dellacherie 在 1990 年代凭经验调出来的，二十多年后仍是公认的强基线。<strong>规则写在权重里，不在数据里</strong>——所以这一关没有「训练」按钮。</p></div>
+              <div class="why-item"><b>为什么不往下多搜两步</b><p>34 种落法 × 下一块的 34 种 ≈ 1156 条分支，而它每 42 毫秒就要落一块，算不完。一步搜索 + 一个好评价函数，是这一关性价比最高的组合；把搜索加深，收益远不如把权重调准。</p></div>
+            </div>
+            <p class="tn-foot"><b>一个诚实的结论：</b>这套权重里真正起作用的是 6 项：最重的是「列过渡」（−9.35），最轻的是「井深」（−3.39）——翻译成人话：它宁可留一口深井，也不愿让相邻两列的落差错开一层。这不是我算出来的，是当年调参的人试出来的手感。上面的权重条就是这套手感的全部内容，<b>它可读、可改、可替换</b>：GAME 03 学完之后会把这一整条换掉，你能直接看出机器和人的偏好差在哪。</p>
+          </div>
         </article>
 
-        <article class="game-card">
+        <article class="game-card" id="plane-card">
           <div class="game-head">
-            <span class="mono game-tag">GAME 02 · 候选动作评估</span>
+            <span class="mono game-tag">GAME 02 · 候选评估 · 5 个特征</span>
             <h3>AI 打飞机</h3>
-            <p>每一帧把可站的位置切成 25 个候选，逐个算「被弹幕打中的风险」和「对准敌机的收益」，再朝总分最高的位置移动——一个极简的观察 → 评估 → 动作闭环。</p>
+            <p>每一帧把可站的位置切成 <b>18 个候选</b>，逐个算「会不会被弹幕扫到」「值不值得挪过去」，再朝总分最高的位置移动。这套特征配两套权重：一对手写规则，一套它在模拟器里飞了 1150 局自己学出来的——<b>同一套特征，换个权重，飞法就不一样</b>。</p>
           </div>
           <div class="game-stage">
             <canvas id="plane-canvas" width="380" height="460" tabindex="0" aria-label="打飞机游戏画面，可用鼠标拖动或左右方向键操作"></canvas>
@@ -1482,22 +1587,49 @@
               <div class="stat"><span>击落</span><strong id="p-kills">0</strong></div>
               <div class="stat"><span>命中率</span><strong id="p-acc">0%</strong></div>
               <div class="stat"><span>存活</span><strong id="p-time">0s</strong></div>
-              <div class="stat split"><span>阵亡</span><strong id="p-deaths">0</strong></div>
-              <p class="side-note">打分 = −6.2 × 弹幕威胁 + 1.8 × 对准收益 + 0.35 × 居中倾向</p>
+              <div class="stat"><span>被击中</span><strong id="p-deaths">0</strong></div>
+              <div class="stat split"><span>训练进度</span><strong id="p-gen">0 / 12</strong></div>
+              <p class="side-note" id="p-note">权重：手写三条规则（威胁 / 对准 / 居中）。</p>
+            </div>
+          </div>
+          <div class="train-mini">
+            <div class="learn-head">
+              <span class="mono">学习曲线 · 每代最佳 / 种群均值</span>
+              <span class="gen" id="p-curve-tag">未开始</span>
+            </div>
+            <canvas id="plane-chart" width="640" height="200" aria-label="打飞机学习曲线：横轴代数，纵轴 90 秒对局的适应度"></canvas>
+            <div class="learn-legend">
+              <span><i style="background:#9B8CFF;"></i>每代最佳</span>
+              <span><i style="background:#5FC9DE;"></i>种群均值</span>
+              <span><i style="background:#8A87A0;"></i>手写权重 <b id="p-base">—</b></span>
             </div>
           </div>
           <div class="game-controls">
+            <button type="button" class="btn" id="p-train">开始训练</button>
+            <button type="button" class="btn" id="p-install" disabled>用这组权重飞</button>
             <button type="button" class="btn is-on" id="p-ai">AI 接管：开</button>
             <button type="button" class="btn" id="p-reset">重开</button>
-            <span class="key-hint mono">鼠标拖动 / ← → 操控</span>
           </div>
-          <div class="ledger">
-            <div class="ledger-title">AI 此刻看到的</div>
-            <div class="observe">
-              <span>候选</span><b id="p-cand">25 个横向位置</b>
-              <span>威胁</span><b id="p-threat">—</b>
-              <span>选择</span><b id="p-pick">—</b>
+          <p class="mode-note">点「用这组权重飞」会把学到的 5 个权重装到这架飞机上，<b>同一套敌机、同一个起点</b>重飞一遍，方便和手写版对照；想自己开就点「AI 接管：关」，用鼠标拖动或 ← →。</p>
+          <div class="ledger" id="p-ledger">
+            <div class="ledger-title">它此刻权衡的 5 项</div>
+            <div class="ledger-row" id="p-r0"><span>弹幕威胁</span><b>—</b></div>
+            <div class="ledger-row" id="p-r1"><span>弹道贴身</span><b>—</b></div>
+            <div class="ledger-row" id="p-r2"><span>对准敌机</span><b>—</b></div>
+            <div class="ledger-row" id="p-r3"><span>居中倾向</span><b>—</b></div>
+            <div class="ledger-row" id="p-r4"><span>位置稳定</span><b>—</b></div>
+            <div class="ledger-total"><span id="p-pick">选中位置 —</span><b id="p-scorecell">—</b></div>
+          </div>
+          <div class="lw-head"><span class="mono">权重 5 项 · 负号=躲，正号=追</span><span class="mono" id="p-wtag">手写值</span></div>
+          <div class="learn-weights" id="p-weights"></div>
+          <div class="train-note compact">
+            <div class="tn-title">训练思路 · 为什么是「群体搜索 + 5 个权重」</div>
+            <div class="why-grid">
+              <div class="why-item"><b>动作不是「按方向」，而是「选位置」</b><p>每帧在 18 个候选 x 里挑一个总分最高的，再以 300 px/s 挪过去。动作空间小、权重只有 5 个，CEM 这种「撒点—对局—挑赢家」的搜索才跑得动；要是直接对每个像素做决策，这点算力远远不够。</p></div>
+              <div class="why-item"><b>奖励只有一种：90 秒内的得分</b><p>击落一架 10 分，被击中一次折算 15 分（大约等于 1.1 秒复活 + 掉的火力）。没有写「要躲弹幕」「别贴边」这类规则——躲，是它为了多拿分自己权衡出来的。</p></div>
+              <div class="why-item"><b>同代同种子，比权重不比运气</b><p>每代 12 组权重各飞 8 局、换一批种子，取前 4 名算均值与方差，下一代围着赢家撒点；权重裁剪到 ±2.5，防止某一项数值爆掉、把其他特征全压死。</p></div>
             </div>
+            <p class="tn-foot"><b>一个诚实的结论：</b>这个游戏的天花板不在权重，而在动作空间——飞机只能左右平移，能做的决策本来就少，所以学到的版本只比手写高 10% 上下（90 秒 1053 分 → 1130~1190 分），真正稳的收益是<b>被击中次数少一半</b>（12 次 → 5~6 次）。<code>弹道贴身</code> 这一项的权重在 −1 到 +1 之间正负乱跳，因为它和 <code>弹幕威胁</code> 高度重复：<b>加特征不是越多越好，能带来新区分度才算数</b>。</p>
           </div>
         </article>
 
@@ -1537,11 +1669,172 @@
             <button type="button" class="btn" id="l-stage" disabled>让它上台演出</button>
             <span class="key-hint mono" id="l-hint">0 / 40 代 · 每代 10 组权重 × 200 块</span>
           </div>
+          <div class="train-note">
+            <div class="tn-title">训练是怎么转起来的 · CEM 一轮 = 四个动作，重复 40 次</div>
+            <ol class="tf-row">
+              <li class="tf-step">
+                <span class="tf-no">01 撒点</span>
+                <b>围着当前均值撒 10 组权重</b>
+                <p>以均值 <code>μ</code> 为中心、方差 <code>σ</code> 为半径采样。第一代 <code>μ</code> 全是 0、<code>σ</code> 是 1.3，等于十个人瞎猜——所以开局走得一塌糊涂是正常的。</p>
+              </li>
+              <li class="tf-step">
+                <span class="tf-no">02 对局</span>
+                <b>每组权重各打 200 块</b>
+                <p>同一代 10 组共用同一批方块序列（同一个随机种子），代与代之间才换种子。这样比出来的是权重的好坏，不是谁手气好。</p>
+              </li>
+              <li class="tf-step">
+                <span class="tf-no">03 只记奖励</span>
+                <b>成绩 = 消掉的行数</b>
+                <p>没有「空洞要罚、别堆太高」这类规则。撑到第几块只用来打破「大家都是 0 行」的平局，避免选不出方向。</p>
+              </li>
+              <li class="tf-step">
+                <span class="tf-no">04 收窄分布</span>
+                <b>取前 3 名，重算 μ 和 σ</b>
+                <p><code>μ</code> 取精英均值，<code>σ</code> = max(0.2, 1.15 × 标准差)。下一代围着这三个赢家撒点，搜索范围自动收紧，越搜越准。</p>
+              </li>
+            </ol>
+            <p class="tf-loop">04 → 回到 01，重复 40 代 = 400 局；最后那组 μ 就是它学到的权重</p>
+
+            <div class="tn-title">它看到的 8 个数字 · 权重就是这 8 个数的系数</div>
+            <div class="feat-grid">
+              <div class="feat-item"><b>落点高度<code>f0</code></b><span>方块落地后离底部的行数，堆得越高越危险</span></div>
+              <div class="feat-item"><b>消行<code>f1</code></b><span>这一手消掉几行，唯一被当成功劳的东西</span></div>
+              <div class="feat-item"><b>行过渡<code>f2</code></b><span>每行内「空↔实」相邻切换的次数，衡量表面是否平整</span></div>
+              <div class="feat-item"><b>列过渡<code>f3</code></b><span>每列内上下的切换次数，惩罚挖洞和悬崖</span></div>
+              <div class="feat-item"><b>空洞<code>f4</code></b><span>被方块压住的空格。一旦形成就只能靠竖条救，最难填</span></div>
+              <div class="feat-item"><b>井深<code>f5</code></b><span>两侧都有墙的竖沟，按深度平方累加——深井一次只能填一格</span></div>
+              <div class="feat-item"><b>凹凸度<code>f6</code></b><span>相邻列高度差的绝对值之和，反映地形起伏</span></div>
+              <div class="feat-item"><b>最高列<code>f7</code></b><span>最高那一列的高度，接近顶部就快死了</span></div>
+            </div>
+            <p class="tn-foot">每一手的得分是 <code>Σ 权重 × 特征</code>，权重越高说明它越在乎这一项。这 8 个系数没有一项是我填的：符号是正是负、绝对值多大，全是 400 局之后自己浮出来的——你可以直接对照上面那 8 条权重条。</p>
+
+            <div class="tn-title">三个必须处理的坑（都是实际踩出来的）</div>
+            <div class="why-grid">
+              <div class="why-item">
+                <b>奖励太稀疏，选不出方向</b>
+                <p>训练早期 10 组常常全是 0 行，光按分数排等于没排序。所以排序改成「先比消行、再比撑到第几块」；如果整代都是 0，就把 <code>σ</code> 顶到 0.9 重新撒，不让分布提前塌成一个点。</p>
+              </div>
+              <div class="why-item">
+                <b>别被一手好方块骗了</b>
+                <p>同一个种子下让所有候选面对同一批方块，这是经典的 common random numbers 技巧。否则某一代冒出 78 行，很可能只是抽到了好签，学着学着就偏了。</p>
+              </div>
+              <div class="why-item">
+                <b>CEM 会「学废」</b>
+                <p>它会早熟收敛到局部解。所以每代固定保送一次历史最佳（第 0 号候选），连续 4 代没进步就把 <code>σ</code> 乘 1.9 加热（上限 1.8）。加这道保险之前，有过某一次只学到 17 行的翻车；加完之后 5 个随机种子全部落在 78–79 行。</p>
+              </div>
+            </div>
+            <p class="tn-foot"><strong>为什么不用神经网络？</strong>消行是阶跃式的——权重挪一点点，这一手要么消要么不消，分数对权重不可导，梯度法在这里没有方向可下。而参数只有 8 个，与其拿百万级样本去训一个黑箱，不如直接在这 8 维空间里搜：同样的算力，40 代就能收敛，而且每一步都能摊开看——这也是为什么上面那块权重条值得盯着看，它是唯一能「读」出来的学习结果。</p>
+          </div>
           <p class="side-note">纵轴是 200 块内消掉的行数，这一关的理论上限约 80 行；灰色虚线是手写权重在同一批方块上的成绩，用来量「学出来的东西到底值多少」。训练是本地真实跑出来的，不是预置曲线。</p>
         </article>
+
+        <article class="game-card" id="snake-card">
+          <div class="game-head">
+            <span class="mono game-tag">GAME 04 · 群体搜索学评价 · 4 个特征</span>
+            <h3>AI 贪吃蛇</h3>
+            <p>蛇看不到全局，只感知四件事：离果实多远、走完这一步还剩多少空格、贴着几面墙、身子旁边有几节。这 4 个数的权重起初是「只认果实」（其余全是 0），所以它一头钻进死胡同。30 代、600 局之后，<b>「还剩多少空格」被它自己推到了第二位</b>（权重 0.65，仅次于「朝果实」）。想和它比一场，点下面的<b>「我来玩」</b>。</p>
+          </div>
+          <div class="game-stage">
+            <canvas id="snake-canvas" width="312" height="312" tabindex="0" aria-label="贪吃蛇棋盘，可用方向键操作"></canvas>
+            <div class="game-side">
+              <div class="stat"><span>吃到果实</span><strong id="s-eaten">0</strong></div>
+              <div class="stat"><span>蛇身长度</span><strong id="s-len">3</strong></div>
+              <div class="stat"><span>移动步数</span><strong id="s-steps">0</strong></div>
+              <div class="stat"><span>我的最佳</span><strong id="s-mine">—</strong></div>
+              <div class="stat split"><span>训练进度</span><strong id="s-gen">0 / 30</strong></div>
+              <p class="side-note" id="s-note">还没训练：权重只认果实方向。</p>
+            </div>
+          </div>
+          <div class="dpad" id="snake-dpad">
+            <button type="button" data-dir="0" aria-label="向上">▲</button>
+            <button type="button" data-dir="3" aria-label="向左">◀</button>
+            <button type="button" data-dir="2" aria-label="向下">▼</button>
+            <button type="button" data-dir="1" aria-label="向右">▶</button>
+          </div>
+          <div class="train-mini">
+            <div class="learn-head">
+              <span class="mono">学习曲线 · 每代最佳 / 种群均值</span>
+              <span class="gen" id="s-curve-tag">未开始</span>
+            </div>
+            <canvas id="snake-chart" width="640" height="200" aria-label="贪吃蛇学习曲线：横轴代数，纵轴每局吃到的果实数"></canvas>
+          </div>
+          <div class="game-controls">
+            <button type="button" class="btn" id="s-train">开始训练</button>
+            <button type="button" class="btn is-on" id="s-ai">AI 接管：开</button>
+            <button type="button" class="btn" id="s-reset">重开</button>
+            <span class="key-hint mono">方向键 / WASD 转向 · 空格 重开</span>
+          </div>
+          <p class="mode-note">切到「我来玩」后，蛇会<b>等你按下第一个方向键</b>才起步（约每 0.13 秒一格），之后你只管在拐弯处改方向；撞墙或咬到自己这一局就结束，<b>果实数会和它的成绩并排记着</b>。手机直接点上面的方向键。</p>
+          <div class="ledger" id="s-ledger">
+            <div class="ledger-title">它此刻的账本</div>
+            <div class="ledger-row"><span>等待开局…</span><b>—</b></div>
+          </div>
+          <div class="train-note compact">
+            <div class="tn-title">训练思路 · 为什么不记 Q 表，而是学评价函数</div>
+            <div class="why-grid">
+              <div class="why-item"><b>状态多到记不住</b><p>蛇身形状千变万化，给每个局面存一张动作表会爆炸。改成用 4 个连续特征描述「这一步好不好」，要学的只剩 4 个权重。</p></div>
+              <div class="why-item"><b>奖励只有一个：吃到果实</b><p>一局 400 步，得分就是果实数。没有「别撞墙」「别贴墙」这类规则，撞死自然 0 分，剩下的它自己权衡。</p></div>
+              <div class="why-item"><b>同代同种子，比策略不比运气</b><p>每代 10 组权重各打 2 局、共用随机种子，取前 3 名重算均值与方差，下一代围着赢家撒点。</p></div>
+            </div>
+            <p class="tn-foot">关键是第 2 个特征「走完这一步还能走到多少格」：只认果实的时候它吃到 20 个左右就卡死，学会给空间加权后能吃满 40 个——这一项的权重不是谁告诉它的。</p>
+          </div>
+        </article>
+
+        <article class="game-card" id="pac-card">
+          <div class="game-head">
+            <span class="mono game-tag">GAME 05 · 群体搜索学取舍 · 5 个特征</span>
+            <h3>AI 吃豆人</h3>
+            <p>它每天在纠结「想吃又怕死」：最近的豆在哪、幽灵隔多远、能量豆值不值得绕、路口宽不宽、会不会走进死胡同。手写基线只盯着最近那颗豆——遇到两颗等距的，就在中间<b>来回打转</b>，420 步只吃到 5 颗。训练补上的那几项，先把它从这个死循环里捞了出来。你也可以点<b>「我来玩」</b>下场，看看自己躲不躲得掉三只幽灵。</p>
+          </div>
+          <div class="game-stage">
+            <canvas id="pac-canvas" width="330" height="286" tabindex="0" aria-label="吃豆人迷宫，可用方向键操作"></canvas>
+            <div class="game-side">
+              <div class="stat"><span>得分</span><strong id="pc-score">0</strong></div>
+              <div class="stat"><span>剩豆</span><strong id="pc-left">0</strong></div>
+              <div class="stat"><span>被吃</span><strong id="pc-deaths">0</strong></div>
+              <div class="stat"><span>我的最佳</span><strong id="pc-mine">—</strong></div>
+              <div class="stat split"><span>训练进度</span><strong id="pc-gen">0 / 20</strong></div>
+              <p class="side-note" id="pc-note">还没训练：权重只认最近豆，不看幽灵。</p>
+            </div>
+          </div>
+          <div class="dpad" id="pac-dpad">
+            <button type="button" data-dir="0" aria-label="向上">▲</button>
+            <button type="button" data-dir="3" aria-label="向左">◀</button>
+            <button type="button" data-dir="2" aria-label="向下">▼</button>
+            <button type="button" data-dir="1" aria-label="向右">▶</button>
+          </div>
+          <div class="train-mini">
+            <div class="learn-head">
+              <span class="mono">学习曲线 · 每代最佳 / 种群均值</span>
+              <span class="gen" id="pc-curve-tag">未开始</span>
+            </div>
+            <canvas id="pac-chart" width="640" height="200" aria-label="吃豆人学习曲线：横轴代数，纵轴每局得分"></canvas>
+          </div>
+          <div class="game-controls">
+            <button type="button" class="btn" id="pc-train">开始训练</button>
+            <button type="button" class="btn is-on" id="pc-ai">AI 接管：开</button>
+            <button type="button" class="btn" id="pc-reset">重开</button>
+            <span class="key-hint mono">方向键 / WASD 转向 · 空格 重开</span>
+          </div>
+          <p class="mode-note">切到「我来玩」后按方向键起步，吃豆人会顺着你给的方向一直走，撞墙才停；三只幽灵照旧追你。吃到能量豆（<b>50 分</b>）后有 40 步「受惊期」：<b>幽灵会变蓝、转身乱跑</b>（最后 12 步闪白，说明快醒了），这时撞上去 +200、把它吃掉送回出生点。被抓就结束，<b>你的分数会和它的分数并排记着</b>。</p>
+          <div class="ledger" id="pc-ledger">
+            <div class="ledger-title">它此刻权衡的 5 项</div>
+            <div class="ledger-row"><span>等待开局…</span><b>—</b></div>
+          </div>
+          <div class="train-note compact">
+            <div class="tn-title">训练思路 · 为什么只能学取舍，不能靠搜索</div>
+            <div class="why-grid">
+              <div class="why-item"><b>搜索树太大</b><p>每步 4 个方向、每局两百多步，穷举是 4²⁰⁰ 量级——俄罗斯方块那种「穷举所有落点」在这里彻底失效，只能用一个评价函数近似好坏。</p></div>
+              <div class="why-item"><b>奖励就是分数</b><p>豆 10 分、能量豆 50 分、吃掉受惊的幽灵 200 分、被抓则本局结束。它不知道「危险」这个概念，只知道被杀就拿不到分。</p></div>
+              <div class="why-item"><b>特征统一写成「越大越好」</b><p>近豆、远离幽灵、能量豆、路口宽、不是死路——五项都取正号，权重越大学得越看重。这样更新时只需比大小，不用操心符号。</p></div>
+            </div>
+            <p class="tn-foot"><strong>一个诚实的发现：</strong>训练完这 5 个权重时，<code>w1</code>（幽灵威胁）只落到 <code>−0.09</code> 量级，几乎没在「躲」——分数却照样满分。原因在基线身上：它卡住不是因为被追死，而是两颗豆等距时左右摇摆。<b>多一项特征的全部价值，是让原本打平的局面对不再打平</b>。这也说明：评估一个特征，别只看它的名字，要看它有没有带来新的区分度。</p>
+          </div>
+        </article>
+
       </div>
 
-      <p class="games-note"><strong>关于「AI」的边界：</strong>GAME 01、02 不训练任何参数：前者是「穷举 + 手写评价函数」（权重取自经典 Dellacherie 评估），后者是「候选打分 + 贪心」，它们聪明，但不会变聪明。<strong>GAME 03 是真的在学习</strong>——它没有评价规则，只有奖励信号，靠 400 局试错把 8 个权重从随机数推到一组能用的值，学完可以直接接管 GAME 01 的棋盘。<strong>但它也不是深度强化学习</strong>：没有神经网络、没有梯度回传，只是在一个 8 维参数空间里做群体搜索；真正的 DQN / PPO 要拿整块棋盘当输入、靠百万级样本估 Q 值，那需要 WebGL 与更长的训练预算。第 33 章提醒过，评价一个游戏智能体要固定规则、写明交互预算、并和基线比较——所以这里把「手写权重」「学到的权重」「我自己玩」三份成绩分开记，条件完全一样。<strong>顺带一句方法论</strong>：同一个种子下让所有候选面对同一批方块（common random numbers），是让比较不被运气带偏的小技巧。</p>
+      <p class="games-note"><strong>关于「AI」的边界：</strong>GAME 01 不训练任何参数，它是「穷举 + 手写评价函数」（权重取自经典 Dellacherie 评估），聪明，但不会变聪明。GAME 02 则备了两套权重——手写那套是「候选打分 + 贪心」，另一套是搜索学出来的，<b>同样的特征、同样的物理，只换了 5 个数</b>。<strong>GAME 03 是真的在学习</strong>——它没有评价规则，只有奖励信号，靠 400 局试错把 8 个权重从随机数推到一组能用的值，学完可以直接接管 GAME 01 的棋盘。<strong>GAME 04、05 也真的在学</strong>——贪吃蛇用 CEM 学 4 个特征（离果实、剩余空间、离墙、离身）的权重，吃豆人学 5 个（近豆、避幽灵、能量豆、开阔、非死路）；奖励分别是「吃到果实」和「吃豆得分」，同样没有一条手写规则。<strong>但它们都不是深度强化学习</strong>：没有神经网络、没有梯度回传，只是在一个 8 维参数空间里做群体搜索；真正的 DQN / PPO 要拿整块棋盘当输入、靠百万级样本估 Q 值，那需要 WebGL 与更长的训练预算。第 33 章提醒过，评价一个游戏智能体要固定规则、写明交互预算、并和基线比较——所以这里把「手写权重」「学到的权重」「我自己玩」三份成绩分开记，条件完全一样。<strong>顺带一句方法论</strong>：同一个种子下让所有候选面对同一批方块（common random numbers），是让比较不被运气带偏的小技巧。</p>
     </div>
   </section>
 </main>
@@ -2769,7 +3062,7 @@
     }
     var heights = [];
     for (x = 0; x < COLS; x++) {
-      var prev2 = 1, seen = false, depth = 0, top = ROWS;
+      var prev2 = 1, seen = false, top = ROWS;
       for (y = 0; y < ROWS; y++) {
         var c2 = copy[y][x] ? 1 : 0;
         if (c2 !== prev2) colT++;
@@ -2778,9 +3071,18 @@
         else if (seen) holes++;
       }
       if (prev2 === 0) colT++;
-      for (y = ROWS - 1; y >= 0; y--) { if (!copy[y][x]) depth++; else break; }
-      wells += depth > 1 ? depth * (depth + 1) / 2 : depth;
       heights.push(ROWS - top);
+    }
+    /* 井深：左右都被挡住才算「井」，按连续深度累加 1+2+…+n（空列不算井） */
+    for (x = 0; x < COLS; x++) {
+      var run = 0;
+      for (y = 0; y < ROWS; y++) {
+        var wallL = (x === 0) || !!copy[y][x - 1];
+        var wallR = (x === COLS - 1) || !!copy[y][x + 1];
+        if (!copy[y][x] && wallL && wallR) run++;
+        else { if (run) { wells += run * (run + 1) / 2; run = 0; } }
+      }
+      if (run) wells += run * (run + 1) / 2;
     }
     var bump = 0, maxH = 0;
     for (x = 0; x < heights.length; x++) {
@@ -2934,7 +3236,7 @@
       };
     }
     function bestMove() {
-      var best = null, evals = 0;
+      var best = null, evals = 0, all = [];
       var rots = ROTS[piece.type];
       for (var r = 0; r < rots.length; r++) {
         var m = rots[r];
@@ -2943,19 +3245,20 @@
           if (collide(board, m, x, y)) continue;
           evals++;
           var f = evaluate(board, m, x, y);
+          all.push({ r: r, x: x, s: f.score });
           if (!best || f.score > best.f.score) best = { r: r, x: x, y: y, f: f };
         }
       }
-      if (best) best.evals = evals;
+      if (best) { best.evals = evals; best.all = all; }
       return best;
     }
 
     function nf(v, d) { return (v >= 0 ? '+' : '') + v.toFixed(d); }
     function ledger(plan) {
       if (!elLedger) return;
-      var f = plan.f, w = plan.w || tetW, rows = [], i;
+      var ev = plan.f || {}, f = ev.f || [], w = ev.w || tetW, rows = [], i;
       for (i = 0; i < f.length; i++) {
-        if (!w[i]) continue;
+        if (!w[i] || !f[i]) continue;   // 权重为 0 或这一项没发生（例如没消行），不占一行
         rows.push([TET_FEATURES[i] + ' ' + f[i] + ' × ' + nf(w[i], 2), w[i] * f[i]]);
       }
       rows.sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); });
@@ -2964,8 +3267,73 @@
       rows.forEach(function (r) {
         html += '<div class="ledger-row ' + (r[1] < 0 ? 'is-neg' : 'is-pos') + '"><span>' + r[0] + '</span><b>' + nf(r[1], 2) + '</b></div>';
       });
-      html += '<div class="ledger-total"><span>合计（共比较 ' + plan.evals + ' 种落法）</span><b>' + nf(f.score, 2) + '</b></div>';
+      html += '<div class="ledger-total"><span>合计（共比较 ' + plan.evals + ' 种落法）</span><b>' + nf(ev.score || 0, 2) + '</b></div>';
       elLedger.innerHTML = html;
+    }
+
+    /* ---- 搜索空间：把这一块的所有落法画成柱状图，最高的那根就是它选的 ---- */
+    var candCv = document.getElementById('tetris-cands');
+    var elEvals = document.getElementById('t-evals');
+    var elRange = document.getElementById('t-score-range');
+    function cands(plan) {
+      if (!plan || !plan.all || !plan.all.length) return;
+      var all = plan.all, i, mn = all[0].s, mx = all[0].s, bestI = 0;
+      for (i = 1; i < all.length; i++) {
+        if (all[i].s < mn) mn = all[i].s;
+        if (all[i].s > mx) { mx = all[i].s; bestI = i; }
+      }
+      if (elEvals) elEvals.textContent = all.length + ' 种落法 · 都比过';
+      if (elRange) elRange.textContent = nf(mx, 1) + ' ~ ' + nf(mn, 1);
+      if (!candCv) return;
+      var g = candCv.getContext('2d');
+      var cw = candCv.width, ch = candCv.height;
+      g.clearRect(0, 0, cw, ch);
+      g.fillStyle = '#12111B';
+      g.fillRect(0, 0, cw, ch);
+      var padT = 18, padB = 9, padX = 8;
+      var span = Math.max(0.001, mx - mn);
+      var bw = (cw - padX * 2) / all.length;
+      var w = Math.max(2, bw - Math.min(4, bw * 0.32));
+      var base = ch - padB, usable = ch - padT - padB;
+      for (i = 0; i < all.length; i++) {
+        var t = (all[i].s - mn) / span;              // 0 = 这一手里最差的落法，1 = 最好的
+        var h = Math.round(6 + usable * 0.88 * t);
+        if (i === bestI) {
+          var grd = g.createLinearGradient(0, base - h, 0, base);
+          grd.addColorStop(0, '#B9ADFF');
+          grd.addColorStop(1, '#6D5FC7');
+          g.fillStyle = grd;
+        } else {
+          g.fillStyle = 'rgba(255,255,255,0.2)';
+        }
+        g.fillRect(padX + i * bw, base - h, w, h);
+      }
+      g.fillStyle = 'rgba(255,255,255,0.1)';
+      g.fillRect(padX, base, cw - padX * 2, 1);
+      g.fillStyle = '#C9C0FF';
+      g.font = '11px "SF Mono", ui-monospace, monospace';
+      g.textAlign = 'center';
+      var bx = padX + bestI * bw + w / 2;
+      g.fillText(nf(mx, 1), Math.max(30, Math.min(cw - 30, bx)), Math.max(12, base - Math.round(6 + usable * 0.88) - 5));
+      g.textAlign = 'left';
+    }
+
+    /* ---- 权重条：和 GAME 02 一样的读法，负=扣分，正=加分 ---- */
+    function paintTetWeights() {
+      var el = document.getElementById('t-weights');
+      var tag = document.getElementById('t-wtag');
+      if (tag) tag.textContent = (weightLabel === '手写 Dellacherie') ? '手写值' : weightLabel;
+      if (!el) return;
+      var mxv = 0.5, i;
+      for (i = 0; i < tetW.length; i++) mxv = Math.max(mxv, Math.abs(tetW[i]));
+      el.innerHTML = tetW.map(function (v, i) {
+        var pct = Math.min(50, Math.abs(v) / mxv * 50);
+        return '<div class="lw-row' + (Math.abs(v) >= mxv * 0.62 ? ' is-hot' : '') + '"><span>' + TET_FEATURES[i] + '</span>' +
+          '<div class="lw-bar"><i style="' + (v >= 0
+            ? 'left:50%;width:' + pct + '%;background:#7BD88F;'
+            : 'right:50%;width:' + pct + '%;background:#FF8A7A;') + '"></i></div>' +
+          '<b>' + (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '</b></div>';
+      }).join('');
     }
 
     function hud() {
@@ -3048,7 +3416,14 @@
     function reset() {
       board = blank(); bag = null; score = 0; lines = 0; aiLines = 0; myLines = 0; pieces = 0;
       over = false; aiPlan = null; aiAcc = 0; gravAcc = 0; nextType = null;
-      spawn(); hud();
+      spawn(); hud(); paintTetWeights();
+      if (elEvals) elEvals.textContent = '—';
+      if (elRange) elRange.textContent = '—';
+      if (candCv) {
+        var cg = candCv.getContext('2d');
+        cg.fillStyle = '#12111B';
+        cg.fillRect(0, 0, candCv.width, candCv.height);
+      }
       if (elLedger) elLedger.innerHTML = '<div class="ledger-title">AI 这一步的评估账本</div><div class="ledger-row"><span>等待落子…</span><b>—</b></div>';
     }
 
@@ -3060,7 +3435,7 @@
       if (!running()) return;
       if (over) { draw(); return; }
       if (aiOn) {
-        if (!aiPlan) { aiPlan = bestMove(); if (aiPlan) ledger(aiPlan); }
+        if (!aiPlan) { aiPlan = bestMove(); if (aiPlan) { ledger(aiPlan); cands(aiPlan); } }
         if (aiPlan) {
           aiAcc += dt;
           if (aiAcc > 42) {
@@ -3112,7 +3487,7 @@
       tetW = TET_HAND_W.slice();
       weightLabel = '手写 Dellacherie';
       var note = document.getElementById('t-weight-note');
-      if (note) note.textContent = '当前权重：手写 Dellacherie（6 项）。可以等 GAME 03 学完，把学到的权重装到这块棋盘上。';
+      if (note) note.textContent = '当前权重：手写 Dellacherie（6 项非零，共 8 项）。可以等 GAME 03 学完，把学到的权重装到这块棋盘上。';
       reset();
     };
 
@@ -3156,15 +3531,20 @@
     var elAcc = document.getElementById('p-acc');
     var elTime = document.getElementById('p-time');
     var elDeaths = document.getElementById('p-deaths');
-    var elThreat = document.getElementById('p-threat');
     var elPick = document.getElementById('p-pick');
+    var elScoreCell = document.getElementById('p-scorecell');
+    var elNote = document.getElementById('p-note');
+    var elRows = [0, 1, 2, 3, 4].map(function (i) { return document.getElementById('p-r' + i); });
+    var elWeights = document.getElementById('p-weights');
+    var elWTag = document.getElementById('p-wtag');
+    var elGen = document.getElementById('p-gen');
     var btnAI = document.getElementById('p-ai');
     var btnReset = document.getElementById('p-reset');
     var card = cv.closest('.game-card');
 
     var ship, bullets, ebullets, enemies, parts;
     var score, kills, shots, deaths, aiOn = true, alive, respawn, elapsed;
-    var spawnCd, fireCd, hudCd, lastT = 0, hover = false, stars = [];
+    var spawnCd, fireCd, hudCd, ledgerCd, lastT = 0, hover = false, stars = [];
 
     for (var i = 0; i < 40; i++) {
       stars.push({ x: Math.random() * W, y: Math.random() * H, s: Math.random() * 1.4 + 0.4, v: Math.random() * 14 + 6 });
@@ -3175,7 +3555,7 @@
       bullets = []; ebullets = []; enemies = []; parts = [];
       score = 0; kills = 0; shots = 0; deaths = 0;
       alive = true; respawn = 0; elapsed = 0;
-      spawnCd = 0.6; fireCd = 0; hudCd = 0;
+      spawnCd = 0.6; fireCd = 0; hudCd = 0; ledgerCd = 0;
     }
     function boom(x, y, color, n) {
       for (var i = 0; i < n; i++) {
@@ -3183,32 +3563,80 @@
         parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.55, max: 0.55, c: color });
       }
     }
-    function aiTarget() {
+    // 5 个特征，全部落在 0..1，权重才有可比性
+    var FEAT_NAME = ['弹幕威胁', '弹道贴身', '对准敌机', '居中倾向', '位置稳定'];
+    var HAND = [-2.2, 0, 0.85, 0.35, 0];
+    var PW = HAND.slice();
+    var wTag = 'hand';
+    var CAND = [];
+    for (var cx = 16; cx <= W - 16; cx += 20) CAND.push(cx);
+
+    function feats(x, st) {
+      var eb = st.ebullets, en = st.enemies, i;
+      var thr = 0, minD = 1e9;
+      for (i = 0; i < eb.length; i++) {
+        var b = eb[i];
+        if (b.vy <= 0) continue;
+        var t = (ship.y - b.y) / b.vy;
+        if (t < 0 || t > 2.2) continue;
+        var px = b.x + b.vx * t;
+        var d = Math.abs(px - x);
+        if (d < 48) thr += (1 - d / 48) * (1 - t / 2.2);
+        if (d < minD) minD = d;
+      }
+      var close = minD < 1e9 ? 1 - Math.min(1, minD / 120) : 0;   // 最近那条弹道贴得多近
+      var align = 0, nearD = 1e9;
+      for (i = 0; i < en.length; i++) {
+        var e = en[i], dy = ship.y - e.y;
+        var d2 = Math.abs(e.x - x) + dy * 0.25;
+        if (d2 < nearD) { nearD = d2; align = 1 - Math.min(1, Math.abs(e.x - x) / (W * 0.6)); }
+      }
+      return [Math.min(1, thr), close, align, 1 - Math.abs(x - W / 2) / (W / 2), 1 - Math.abs(x - st.x) / (W / 2)];
+    }
+
+    function pick() {
+      var st = { x: ship.x, ebullets: ebullets, enemies: enemies };
       var best = null;
-      for (var x = 16; x <= W - 16; x += 14) {
-        var threat = 0, i, j;
-        for (i = 0; i < ebullets.length; i++) {
-          var b = ebullets[i];
-          if (b.vy <= 0) continue;
-          var t = (ship.y - b.y) / b.vy;
-          if (t < 0 || t > 2.2) continue;
-          var px = b.x + b.vx * t;
-          var d = Math.abs(px - x);
-          if (d < 48) threat += (1 - d / 48) * (1 - t / 2.2);
-        }
-        for (j = 0; j < enemies.length; j++) {
-          var e = enemies[j];
-          if (e.y > ship.y - 170) threat += 0.55 * Math.max(0, 1 - Math.abs(e.x - x) / 62);
-        }
-        var align = 0, near = 1e9;
-        for (j = 0; j < enemies.length; j++) {
-          var d2 = Math.abs(enemies[j].x - x) + (ship.y - enemies[j].y) * 0.25;
-          if (d2 < near) { near = d2; align = 1 - Math.min(1, Math.abs(enemies[j].x - x) / (W * 0.6)); }
-        }
-        var s = -6.2 * threat + 1.8 * align + 0.35 * (1 - Math.abs(x - W / 2) / (W / 2));
-        if (!best || s > best.s) best = { x: x, s: s, threat: threat };
+      for (var c = 0; c < CAND.length; c++) {
+        var f = feats(CAND[c], st), sc = 0;
+        for (var k = 0; k < 5; k++) sc += PW[k] * f[k];
+        if (!best || sc > best.s) best = { x: CAND[c], s: sc, f: f };
       }
       return best;
+    }
+
+    function paintLedger(t) {
+      if (!t) return;
+      for (var k = 0; k < 5; k++) {
+        var row = elRows[k];
+        if (!row) continue;
+        var v = PW[k] * t.f[k];
+        var b = row.querySelector('b');
+        b.textContent = (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2);
+        row.classList.toggle('is-neg', v < -0.005);
+        row.classList.toggle('is-pos', v > 0.005);
+      }
+      if (elPick) elPick.textContent = '选中 x ≈ ' + Math.round(t.x);
+      if (elScoreCell) elScoreCell.textContent = (t.s >= 0 ? '+' : '−') + Math.abs(t.s).toFixed(2);
+    }
+
+    function paintWeights() {
+      if (elWeights) {
+        elWeights.innerHTML = FEAT_NAME.map(function (nm, i) {
+          var v = PW[i], pct = Math.min(50, Math.abs(v) / 3 * 50);
+          return '<div class="lw-row' + (Math.abs(v) >= 1 ? ' is-hot' : '') + '"><span>' + nm + '</span>' +
+            '<div class="lw-bar"><i style="' + (v >= 0
+              ? 'left:50%;width:' + pct + '%;background:#7BD88F;'
+              : 'right:50%;width:' + pct + '%;background:#FF8A7A;') + '"></i></div>' +
+            '<b>' + (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '</b></div>';
+        }).join('');
+      }
+      if (elWTag) elWTag.textContent = wTag === 'hand' ? '手写值' : wTag;
+      if (elNote) {
+        elNote.textContent = wTag === 'hand'
+          ? '权重：手写三条规则（威胁 / 对准 / 居中），另两项为 0。'
+          : '权重：搜索学到的 5 项（' + PW.map(function (v) { return (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1); }).join(' / ') + '）';
+      }
     }
 
     function update(dt) {
@@ -3221,15 +3649,13 @@
         if (respawn <= 0) { alive = true; ship.x = W / 2; }
       } else {
         if (aiOn) {
-          var tgt = aiTarget();
+          var tgt = pick();
           if (tgt) {
             var dx = tgt.x - ship.x;
             var mv = 300 * dt;
             ship.x += Math.max(-mv, Math.min(mv, dx));
-            if (hudCd <= 0) {
-              if (elThreat) elThreat.textContent = tgt.threat > 0.05 ? tgt.threat.toFixed(2) : '安全';
-              if (elPick) elPick.textContent = 'x = ' + Math.round(tgt.x) + ' · 分 ' + tgt.s.toFixed(1);
-            }
+            ledgerCd -= dt;
+            if (ledgerCd <= 0) { ledgerCd = 0.14; paintLedger(tgt); }   // 单独计时：hudCd 在本帧末尾就被重置了
           }
         }
         fireCd -= dt;
@@ -3255,8 +3681,12 @@
         e.cd -= dt;
         if (e.cd <= 0 && e.y > 30 && e.y < ship.y - 90 && alive) {
           e.cd = 2.1 + Math.random() * 1.3;
+          // 三发扇形：站着不动躲不掉，必须靠走位把三条弹道都错开
           var ang = Math.atan2(ship.y - e.y, ship.x - e.x);
-          ebullets.push({ x: e.x, y: e.y + 12, vx: Math.cos(ang) * 145, vy: Math.sin(ang) * 145 });
+          for (var sg = -1; sg <= 1; sg++) {
+            var a2 = ang + sg * 0.16;
+            ebullets.push({ x: e.x, y: e.y + 12, vx: Math.cos(a2) * 145, vy: Math.sin(a2) * 145 });
+          }
         }
         if (e.y > H + 24) enemies.splice(i, 1);
       }
@@ -3313,7 +3743,7 @@
       if (elAcc) elAcc.textContent = (shots ? Math.round(kills / shots * 100) : 0) + '%';
       if (elTime) elTime.textContent = Math.floor(elapsed) + 's';
       if (elDeaths) elDeaths.textContent = deaths;
-      if (!aiOn && elThreat) { elThreat.textContent = '手动驾驶'; if (elPick) elPick.textContent = 'x = ' + Math.round(ship.x); }
+      if (!aiOn) { if (elPick) elPick.textContent = '手动驾驶 · x ≈ ' + Math.round(ship.x); if (elScoreCell) elScoreCell.textContent = '—'; }
     }
 
     function draw() {
@@ -3423,9 +3853,351 @@
       ship.x = Math.max(18, Math.min(W - 18, ship.x + (ev.key === 'ArrowLeft' ? -18 : 18)));
     });
 
+    window.__planeAI = {
+      install: function (w, tag) { PW = w.slice(); wTag = tag || '学到的'; paintWeights(); reset(); hud(); },
+      hand: function () { PW = HAND.slice(); wTag = 'hand'; paintWeights(); reset(); hud(); },
+      learned: function () { return PW.slice(); },
+      feats: feats,
+      cand: CAND,
+      pick: pick,
+      state: function () {
+        return { score: score, kills: kills, shots: shots, deaths: deaths, elapsed: Math.round(elapsed),
+          x: Math.round(ship.x), alive: alive, aiOn: aiOn, w: PW.slice(), tag: wTag };
+      }
+    };
+
+    paintWeights();
     reset();
     hud();
     requestAnimationFrame(loop);
+  })();
+
+  /* ---------------- GAME 02 训练：CEM 学 5 个权重，在模拟器里飞 ---------------- */
+  (function () {
+    var chart = document.getElementById('plane-chart');
+    if (!chart || !window.__planeAI) return;
+    var PF = window.__planeAI.feats, PC = window.__planeAI.cand;
+
+    var btnTrain = document.getElementById('p-train');
+    var btnInstall = document.getElementById('p-install');
+    var elTag = document.getElementById('p-curve-tag');
+    var elGenTxt = document.getElementById('p-gen');
+    var elBase = document.getElementById('p-base');
+    var elWeights = document.getElementById('p-weights');
+    var elWTag = document.getElementById('p-wtag');
+    var elNote = document.getElementById('p-note');
+
+    var W = 380, H = 460, SHIPY = H - 56;
+    var DT = 1 / 60, SEC = 90, FRAMES = Math.round(SEC / DT);
+    var POP = 12, ELITE = 4, GENS = 12, SEEDS = 8, DP = 15, CLIP = 2.5;
+    var HAND = [-2.2, 0, 0.85, 0.35, 0];
+    var NAMES = ['弹幕威胁', '弹道贴身', '对准敌机', '居中倾向', '位置稳定'];
+    var GEN_SEEDS = [3000, 12913, 45821, 30211, 7727, 61129, 2777, 50021];   // 每代换一批，同代共用；换种子是为了不背答案
+    var VAL_SEEDS = [555, 888, 4321, 60013, 7, 123123, 2024, 99];   // 8 局复核，防止挑到过拟合的那组
+
+    var mean = [0, 0, 0, 0, 0], sigma = [1, 1, 1, 1, 1];
+    var hist = [], gen = 0, running = false, archW = null, archFit = -1e9, stale = 0;
+    var jobs = [], curGen = [], baseFit = 0, baseScore = 0, baseDeaths = 0, learned = null;
+
+    function mulberry32(a) {
+      return function () {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        var t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    /* 一局 90 秒：物理常量与页面上的实时游戏完全一致，只有随机数换成固定种子 */
+    function simP(w, seed) {
+      var rnd = mulberry32(seed);
+      var st = { x: W / 2, bullets: [], ebullets: [], enemies: [], alive: true, respawn: 0 };
+      var score = 0, deaths = 0, elapsed = 0, spawnCd = 0.6, fireCd = 0, fr, i, j;
+      for (fr = 0; fr < FRAMES; fr++) {
+        elapsed += DT;
+        var bestX = st.x, bestS = -1e9;
+        for (var c = 0; c < PC.length; c++) {
+          var f = PF(PC[c], st), sc = 0;
+          for (var k = 0; k < 5; k++) sc += w[k] * f[k];
+          if (sc > bestS) { bestS = sc; bestX = PC[c]; }
+        }
+        if (!st.alive) {
+          st.respawn -= DT;
+          if (st.respawn <= 0) { st.alive = true; st.x = W / 2; }
+        } else {
+          var dx = bestX - st.x, mv = 300 * DT;
+          st.x += Math.max(-mv, Math.min(mv, dx));
+          fireCd -= DT;
+          if (fireCd <= 0) { fireCd = 0.17; st.bullets.push({ x: st.x, y: SHIPY - 16, vy: -430 }); }
+        }
+        st.x = Math.max(18, Math.min(W - 18, st.x));
+
+        spawnCd -= DT;
+        if (spawnCd <= 0) {
+          spawnCd = Math.max(0.42, 0.92 - elapsed * 0.008) + rnd() * 0.32;
+          st.enemies.push({
+            x: 30 + rnd() * (W - 60), y: -18,
+            vy: 42 + rnd() * 28 + Math.min(46, elapsed * 0.8),
+            amp: 10 + rnd() * 20, ph: rnd() * 6.28, r: 13, cd: 1.4 + rnd()
+          });
+        }
+        var e, b;
+        for (i = st.enemies.length - 1; i >= 0; i--) {
+          e = st.enemies[i];
+          e.y += e.vy * DT; e.ph += DT * 2; e.x += Math.cos(e.ph) * e.amp * DT; e.cd -= DT;
+          if (e.cd <= 0 && e.y > 30 && e.y < SHIPY - 90 && st.alive) {
+            e.cd = 2.1 + rnd() * 1.3;
+            var ang = Math.atan2(SHIPY - e.y, st.x - e.x);
+            for (var sg = -1; sg <= 1; sg++) {
+              var a2 = ang + sg * 0.16;
+              st.ebullets.push({ x: e.x, y: e.y + 12, vx: Math.cos(a2) * 145, vy: Math.sin(a2) * 145 });
+            }
+          }
+          if (e.y > H + 24) st.enemies.splice(i, 1);
+        }
+        for (i = st.bullets.length - 1; i >= 0; i--) {
+          b = st.bullets[i];
+          b.y += b.vy * DT;
+          if (b.y < -12) { st.bullets.splice(i, 1); continue; }
+          for (j = st.enemies.length - 1; j >= 0; j--) {
+            var en = st.enemies[j];
+            if (Math.abs(b.x - en.x) < en.r + 3 && Math.abs(b.y - en.y) < en.r + 7) {
+              st.bullets.splice(i, 1); st.enemies.splice(j, 1);
+              score += 10;
+              break;
+            }
+          }
+        }
+        for (i = st.ebullets.length - 1; i >= 0; i--) {
+          var eb = st.ebullets[i];
+          eb.x += eb.vx * DT; eb.y += eb.vy * DT;
+          if (eb.y > H + 10 || eb.x < -10 || eb.x > W + 10) { st.ebullets.splice(i, 1); continue; }
+          if (st.alive && Math.abs(eb.x - st.x) < 11 && Math.abs(eb.y - SHIPY) < 13) {
+            st.ebullets.splice(i, 1); st.alive = false; st.respawn = 1.1; deaths++;
+          }
+        }
+        if (st.alive) {
+          for (i = st.enemies.length - 1; i >= 0; i--) {
+            e = st.enemies[i];
+            if (Math.abs(e.x - st.x) < e.r + 8 && Math.abs(e.y - SHIPY) < e.r + 10) {
+              st.enemies.splice(i, 1); st.alive = false; st.respawn = 1.1; deaths++;
+              break;
+            }
+          }
+        }
+      }
+      return { score: score, deaths: deaths, fit: score - DP * deaths };
+    }
+
+    function evalW(w, seeds) {
+      var t = 0, d = 0, sc = 0;
+      for (var i = 0; i < seeds.length; i++) {
+        var r = simP(w, seeds[i]);
+        t += r.fit; d += r.deaths; sc += r.score;
+      }
+      return { fit: t / seeds.length, deaths: d / seeds.length, score: Math.round(sc / seeds.length) };
+    }
+
+    function sample() {
+      var w = [];
+      for (var i = 0; i < 5; i++) {
+        var u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        var gz = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+        w.push(Math.max(-CLIP, Math.min(CLIP, mean[i] + sigma[i] * gz)));
+      }
+      return w;
+    }
+
+    function startGen() {
+      curGen = []; jobs = [];
+      for (var p = 0; p < POP; p++) {
+        var w = sample();
+        curGen.push({ w: w, fit: 0, score: 0 });
+        for (var s = 0; s < SEEDS; s++) jobs.push({ p: p, w: w, seed: GEN_SEEDS[s] + gen * 7919 });
+      }
+      pump();
+    }
+
+    function pump() {
+      if (!running) return;
+      var t0 = performance.now();
+      while (jobs.length && performance.now() - t0 < 12) {
+        var j = jobs.shift();
+        var rr = simP(j.w, j.seed);
+        curGen[j.p].fit += rr.fit;
+        curGen[j.p].score += rr.score;
+      }
+      if (jobs.length) { window.setTimeout(pump, 0); return; }
+      finishGen();
+    }
+
+    function finishGen() {
+      var i, k;
+      for (i = 0; i < POP; i++) { curGen[i].fit /= SEEDS; curGen[i].score /= SEEDS; }
+      curGen.sort(function (a, b) { return b.fit - a.fit; });
+      if (curGen[0].fit > archFit) { archFit = curGen[0].fit; archW = curGen[0].w.slice(); stale = 0; }
+      else stale++;
+      var avg = 0;
+      for (i = 0; i < POP; i++) avg += curGen[i].score;
+      avg /= POP;
+      hist.push({ best: curGen[0].score, avg: avg });
+      gen++;
+
+      var elite = curGen.slice(0, ELITE);
+      for (k = 0; k < 5; k++) {
+        var m = 0, v = 0;
+        for (i = 0; i < ELITE; i++) m += elite[i].w[k];
+        m /= ELITE;
+        for (i = 0; i < ELITE; i++) v += (elite[i].w[k] - m) * (elite[i].w[k] - m);
+        v /= ELITE;
+        mean[k] = Math.max(-CLIP, Math.min(CLIP, m));
+        sigma[k] = Math.min(2.2, Math.max(0.12, Math.sqrt(v) * 1.15) * (stale >= 4 ? 1.7 : 1));
+      }
+      if (stale >= 4) stale = 0;
+
+      drawChart();
+      if (elGenTxt) elGenTxt.textContent = gen + ' / ' + GENS;
+      if (elTag) elTag.textContent = '第 ' + gen + ' 代';
+      paintWeights(mean, '第 ' + gen + ' 代 · 均值');
+      if (gen >= GENS) { finishAll(); return; }
+      startGen();
+    }
+
+    function finishAll() {
+      running = false;
+      // 收尾复核：在 8 局留出集上比「种群均值」「历史最佳」「手写」三组，谁高用谁
+      var pool = [
+        { w: mean, src: 'mean' },
+        { w: archW || mean, src: 'best' },
+        { w: HAND, src: 'hand' }
+      ];
+      var pick = null;
+      for (var i = 0; i < pool.length; i++) {
+        var e = evalW(pool[i].w, VAL_SEEDS);
+        if (!pick || e.fit > pick.fit) pick = { w: pool[i].w, src: pool[i].src, fit: e.fit, score: e.score, deaths: e.deaths };
+      }
+      learned = { w: pick.w.slice(), fit: pick.fit, deaths: pick.deaths, score: pick.score };
+      var fellBack = pick.src === 'hand';
+      if (btnTrain) btnTrain.textContent = '再学一遍';
+      if (btnInstall) btnInstall.disabled = false;
+      if (elTag) elTag.textContent = GENS + ' 代完成';
+      paintWeights(pick.w, fellBack ? '退回手写' : '学到的值');
+      window.__planeAI.install(pick.w, fellBack ? '本轮退回手写' : '第 ' + GENS + ' 代 · 已上台');
+      if (elNote) {
+        elNote.textContent = fellBack
+          ? '这一轮没学出比手写更强的权重（复核 ' + pick.score + ' 分 / ' + pick.deaths.toFixed(1) +
+            ' 次），已退回手写。再点一次「再学一遍」换个随机起点。'
+          : '训练完：90 秒平均 ' + pick.score + ' 分 / 被击中 ' + pick.deaths.toFixed(1) +
+            ' 次（手写 ' + baseScore + ' 分 / ' + baseDeaths.toFixed(1) + ' 次）';
+      }
+      if (elWTag) elWTag.textContent = fellBack ? '退回手写' : '第 ' + GENS + ' 代 · 上台';
+    }
+
+    function paintWeights(w, tag) {
+      if (elWeights) {
+        elWeights.innerHTML = NAMES.map(function (nm, i) {
+          var v = w[i], pct = Math.min(50, Math.abs(v) / 3 * 50);
+          return '<div class="lw-row' + (Math.abs(v) >= 1 ? ' is-hot' : '') + '"><span>' + nm + '</span>' +
+            '<div class="lw-bar"><i style="' + (v >= 0
+              ? 'left:50%;width:' + pct + '%;background:#7BD88F;'
+              : 'right:50%;width:' + pct + '%;background:#FF8A7A;') + '"></i></div>' +
+            '<b>' + (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '</b></div>';
+        }).join('');
+      }
+      if (elWTag && tag) elWTag.textContent = tag;
+    }
+
+    /* ---- 曲线 ---- */
+    function chartFrame() {
+      var cssW = chart.clientWidth || 460;
+      var cssH = Math.round(Math.max(130, Math.min(210, cssW * 0.34)));
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      chart.width = Math.round(cssW * dpr);
+      chart.height = Math.round(cssH * dpr);
+      chart.style.height = cssH + 'px';
+      var g = chart.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { g: g, w: cssW, h: cssH };
+    }
+    function drawChart() {
+      var f = chartFrame(), g = f.g, Wp = f.w, Hp = f.h;
+      g.fillStyle = '#12111B'; g.fillRect(0, 0, Wp, Hp);
+      var padL = 34, padR = 10, padT = 12, padB = 18;
+      var peak = 600;
+      for (var i = 0; i < hist.length; i++) peak = Math.max(peak, hist[i].best, hist[i].avg);
+      peak = Math.max(peak, baseScore);
+      var maxY = Math.max(400, Math.ceil(peak * 1.08 / 200) * 200);   // 让曲线占满纵向，别都挤在顶上
+      var xAt = function (i2) { return padL + (Wp - padL - padR) * (GENS <= 1 ? 0 : i2 / (GENS - 1)); };
+      var yAt = function (v) { return Hp - padB - (Hp - padT - padB) * Math.max(0, Math.min(1, v / maxY)); };
+      g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 1;
+      for (var r = 0; r <= 4; r++) {
+        var yy = padT + (Hp - padT - padB) * r / 4;
+        g.beginPath(); g.moveTo(padL, yy); g.lineTo(Wp - padR, yy); g.stroke();
+      }
+      g.fillStyle = 'rgba(171,168,188,0.9)';
+      g.font = '9px "SFMono-Regular", Consolas, monospace';
+      g.textAlign = 'right'; g.textBaseline = 'middle';
+      for (var q = 0; q <= 4; q++) g.fillText(Math.round(maxY * (4 - q) / 4), padL - 5, padT + (Hp - padT - padB) * q / 4);
+
+      g.save();
+      g.strokeStyle = 'rgba(138,135,160,0.8)';
+      g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(padL, yAt(baseScore)); g.lineTo(Wp - padR, yAt(baseScore)); g.stroke();
+      g.restore();
+      g.textAlign = 'right'; g.textBaseline = 'top';       // 标签放右下，避开从左边爬上来的曲线
+      g.fillStyle = 'rgba(171,168,188,0.95)';
+      g.fillText('手写 ' + baseScore, Wp - padR - 4, yAt(baseScore) + 3);
+
+      if (hist.length > 1) {
+        var line = function (key, color) {
+          g.strokeStyle = color; g.lineWidth = 1.6; g.beginPath();
+          for (var i3 = 0; i3 < hist.length; i3++) {
+            var px = xAt(i3), py = yAt(hist[i3][key]);
+            if (i3 === 0) g.moveTo(px, py); else g.lineTo(px, py);
+          }
+          g.stroke();
+        };
+        line('avg', 'rgba(95,201,222,0.85)');
+        line('best', 'rgba(155,140,255,1)');
+      }
+      g.textAlign = 'left'; g.textBaseline = 'top';
+      g.fillStyle = 'rgba(171,168,188,0.9)';
+      g.fillText('0 代', padL, Hp - padB + 5);
+      g.textAlign = 'right';
+      g.fillText(GENS + ' 代', Wp - padR, Hp - padB + 5);
+    }
+
+    /* ---- 按钮 ---- */
+    if (btnTrain) btnTrain.addEventListener('click', function () {
+      if (running) return;
+      running = true; gen = 0; hist = []; archW = null; archFit = -1e9; stale = 0;
+      mean = [0, 0, 0, 0, 0]; sigma = [1, 1, 1, 1, 1];
+      learned = null;
+      btnTrain.disabled = true; btnTrain.textContent = '正在训练…';
+      if (btnInstall) btnInstall.disabled = true;
+      if (elTag) elTag.textContent = '第 0 代 · 全靠瞎猜';
+      if (elWTag) elWTag.textContent = '训练中';
+      drawChart();
+      startGen();
+    });
+    if (btnInstall) btnInstall.addEventListener('click', function () {
+      if (!learned) return;
+      window.__planeAI.install(learned.w, '第 ' + GENS + ' 代 · 已上台');
+      if (elWTag) elWTag.textContent = '第 ' + GENS + ' 代 · 上台';
+    });
+
+    var hb = evalW(HAND, VAL_SEEDS);        // 和「学到的」用同一批留出局，才比得公平
+    baseFit = hb.fit; baseScore = hb.score; baseDeaths = hb.deaths;
+    if (elBase) elBase.textContent = baseScore + ' 分';
+    if (elGenTxt) elGenTxt.textContent = '0 / ' + GENS;
+    paintWeights(HAND, '手写值');
+    drawChart();
+    window.__planeTrain = {
+      state: function () { return { gen: gen, running: running, base: baseFit, baseScore: baseScore, baseDeaths: baseDeaths, learned: learned, hist: hist, mean: mean }; },
+      sim: simP, evalW: evalW, hand: HAND, valSeeds: VAL_SEEDS
+    };
   })();
 
   /* ---------------- GAME 03：真会学的那一版（CEM 群体搜索，零手写规则） ---------------- */
@@ -3845,6 +4617,1240 @@
     resetLearner(20261208);
   })();
 })();
+</script>
+<script>
+/* ==================== GAME 04 · AI 贪吃蛇（CEM 学 4 个特征权重） ==================== */
+(function () {
+  var cv = document.getElementById('snake-canvas');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var chart = document.getElementById('snake-chart');
+  var N = 12, C = 26;
+  var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 上 右 下 左
+
+  var elEaten = document.getElementById('s-eaten');
+  var elLen = document.getElementById('s-len');
+  var elSteps = document.getElementById('s-steps');
+  var elMine = document.getElementById('s-mine');
+  var elGen = document.getElementById('s-gen');
+  var elNote = document.getElementById('s-note');
+  var elLedger = document.getElementById('s-ledger');
+  var elTag = document.getElementById('s-curve-tag');
+  var btnTrain = document.getElementById('s-train');
+  var btnAI = document.getElementById('s-ai');
+  var btnReset = document.getElementById('s-reset');
+  var dpad = document.getElementById('snake-dpad');
+  var card = cv.closest('.game-card');
+
+  var CAP = 400, POP = 10, ELITE = 3, GENS = 30, ROUNDS = 2;
+  var W = [1, 0, 0, 0];
+  var mean = W.slice(), sigma = [0.3, 0.55, 0.3, 0.3];
+  var archW = W.slice(), archFit = -1;
+  var hist = [], gen = 0, training = false;
+
+  var snake, dir, food, eaten, steps, dead, timer = null, aiOn = true, run = 0;
+  var myBest = 0, minePlayed = false, queuedDir = null, hover = false, armed = true;
+
+  function rndSeed(seed) {
+    var x = seed | 0 || 1;
+    return function () { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 100000) / 100000; };
+  }
+  function gauss() {
+    var u = 0, v = 0;
+    while (!u) u = Math.random();
+    while (!v) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+  function spawn(sn, rnd) {
+    for (var t = 0; t < 600; t++) {
+      var x = Math.floor(rnd() * N), y = Math.floor(rnd() * N), hit = false;
+      for (var i = 0; i < sn.length; i++) if (sn[i].x === x && sn[i].y === y) { hit = true; break; }
+      if (!hit) return { x: x, y: y };
+    }
+    return { x: 0, y: 0 };
+  }
+  function occIn(sn, x, y) {
+    for (var i = 0; i < sn.length; i++) if (sn[i].x === x && sn[i].y === y) return true;
+    return false;
+  }
+  function openCount(sn, sx, sy) {
+    var seen = {}, q = [[sx, sy]], c = 0;
+    seen[sy * N + sx] = 1;
+    for (var i = 0; i < q.length; i++) {
+      var cx = q[i][0], cy = q[i][1];
+      c++;
+      for (var k = 0; k < 4; k++) {
+        var nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
+        if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+        var id = ny * N + nx;
+        if (seen[id] || occIn(sn, nx, ny)) continue;
+        seen[id] = 1; q.push([nx, ny]);
+      }
+    }
+    return c;
+  }
+  function choose(sn, dr, fd, wt) {
+    var head = sn[0], bestA = -1, bestS = -1e9, bestF = null, rows = [];
+    for (var a = 0; a < 3; a++) {
+      var di = a === 0 ? 0 : (a === 1 ? 1 : -1);
+      var d = DIRS[(dr + di + 4) % 4];
+      var nx = head.x + d[0], ny = head.y + d[1];
+      if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
+      if (occIn(sn, nx, ny)) continue;
+      var man = Math.abs(nx - fd.x) + Math.abs(ny - fd.y);
+      var space = openCount(sn, nx, ny) / (N * N);
+      var walls = 0, near = 0;
+      for (var k = 0; k < 4; k++) {
+        var ax = nx + DIRS[k][0], ay = ny + DIRS[k][1];
+        if (ax < 0 || ay < 0 || ax >= N || ay >= N) walls++;
+        else if (occIn(sn, ax, ay)) near++;
+      }
+      var f = [-man / N, space, -walls / 4, -near / 4];
+      var sc = wt[0] * f[0] + wt[1] * f[1] + wt[2] * f[2] + wt[3] * f[3];
+      rows.push({ a: a, d: man, f: f, sc: sc });
+      if (sc > bestS) { bestS = sc; bestA = a; bestF = f; }
+    }
+    return { a: bestA, rows: rows, f: bestF };
+  }
+  function simulate(wt, seed, cap) {
+    var rnd = rndSeed(seed);
+    var sn = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }], dr = 1, eat = 0, st = 0;
+    var fd = spawn(sn, rnd);
+    while (st < cap) {
+      st++;
+      var c = choose(sn, dr, fd, wt);
+      if (c.a < 0) break;
+      var di = c.a === 0 ? 0 : (c.a === 1 ? 1 : -1);
+      dr = (dr + di + 4) % 4;
+      var d = DIRS[dr];
+      var nh = { x: sn[0].x + d[0], y: sn[0].y + d[1] };
+      var willEat = (nh.x === fd.x && nh.y === fd.y);
+      sn.unshift(nh);
+      if (willEat) { eat++; fd = spawn(sn, rnd); } else sn.pop();
+    }
+    return eat;
+  }
+
+  function roundRect(g, x, y, w2, h2, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w2, y, x + w2, y + h2, r);
+    g.arcTo(x + w2, y + h2, x, y + h2, r);
+    g.arcTo(x, y + h2, x, y, r);
+    g.arcTo(x, y, x + w2, y, r);
+    g.closePath();
+  }
+
+  function draw() {
+    ctx.fillStyle = '#12111B';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+    ctx.lineWidth = 1;
+    for (var i = 1; i < N; i++) {
+      ctx.beginPath(); ctx.moveTo(i * C + 0.5, 0); ctx.lineTo(i * C + 0.5, N * C); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i * C + 0.5); ctx.lineTo(N * C, i * C + 0.5); ctx.stroke();
+    }
+    // 果实
+    ctx.fillStyle = '#FF8A7A';
+    ctx.beginPath();
+    ctx.arc(food.x * C + C / 2, food.y * C + C / 2, C * 0.3, 0, Math.PI * 2);
+    ctx.fill();
+    // 蛇
+    for (var s = snake.length - 1; s >= 0; s--) {
+      var seg = snake[s];
+      ctx.fillStyle = s === 0 ? '#9B8CFF' : 'rgba(155,140,255,' + (0.32 + 0.4 * (1 - s / Math.max(6, snake.length))) + ')';
+      roundRect(ctx, seg.x * C + 2, seg.y * C + 2, C - 4, C - 4, 5);
+      ctx.fill();
+    }
+  }
+
+  function hud() {
+    if (elEaten) elEaten.textContent = eaten;
+    if (elLen) elLen.textContent = snake.length;
+    if (elSteps) elSteps.textContent = steps;
+    if (elMine) elMine.textContent = minePlayed ? myBest + ' 颗' : '—';
+    if (elGen) elGen.textContent = gen + ' / ' + GENS;
+  }
+  function clearLedger() {
+    if (elLedger) elLedger.innerHTML = '<div class="ledger-title">它此刻的账本</div><div class="ledger-row"><span>等待开局…</span><b>—</b></div>';
+  }
+  function nf(v, d) { return (v >= 0 ? '+' : '') + v.toFixed(d); }
+  function ledger(c) {
+    if (!elLedger || !c.rows.length) return;
+    var names = ['朝果实', '剩空间', '离墙', '离身'];
+    var html = '<div class="ledger-title">它此刻的账本 · 选第 ' + (c.a + 1) + ' 个动作</div>';
+    for (var i = 0; i < names.length; i++) {
+      html += '<div class="ledger-row"><span>' + names[i] + ' × ' + nf(W[i], 2) + '</span><b>' + nf(W[i] * c.f[i], 2) + '</b></div>';
+    }
+    html += '<div class="ledger-total"><span>3 个方向里的最高分</span><b>' + nf(c.rows.reduce(function (m, r) { return Math.max(m, r.sc); }, -1e9), 2) + '</b></div>';
+    elLedger.innerHTML = html;
+  }
+
+  /* 沿当前方向走一格；撞墙或咬到自己即判死 */
+  function advance() {
+    var d = DIRS[dir];
+    var nh = { x: snake[0].x + d[0], y: snake[0].y + d[1] };
+    if (nh.x < 0 || nh.y < 0 || nh.x >= N || nh.y >= N || occIn(snake, nh.x, nh.y)) { dead = true; return; }
+    var willEat = (nh.x === food.x && nh.y === food.y);
+    snake.unshift(nh);
+    if (willEat) { eaten++; food = spawn(snake, Math.random); } else snake.pop();
+    steps++;
+  }
+  function stepOnce(a) {                     // a：0 直行 / 1 右转 / 2 左转（相对动作）
+    var di = a === 0 ? 0 : (a === 1 ? 1 : -1);
+    dir = (dir + di + 4) % 4;
+    advance();
+  }
+
+  function stopLoop() {                     // 换人 / 重开时掐断场上所有计时链
+    run++;
+    if (timer) { clearTimeout(timer); timer = null; }
+  }
+  function loop() {
+    timer = null;
+    if (dead || !aiOn) return;
+    var me = run;
+    var c = choose(snake, dir, food, W);
+    if (c.a < 0) { dead = true; draw(); hud(); overText(); autoRestart(); return; }
+    ledger(c);
+    stepOnce(c.a);
+    draw(); hud();
+    if (dead) { overText(); autoRestart(); return; }
+    if (me !== run) return;
+    timer = window.setTimeout(loop, 92);
+  }
+  function startLoop() {
+    if (timer || dead || !aiOn) return;
+    loop();
+  }
+  function autoRestart() {                   // AI 死后停两秒，自己再来一局，像演示循环
+    window.setTimeout(function () { if (aiOn && dead) reset(); }, 2200);
+  }
+
+  /* ---- 我来玩：蛇自己往前爬，人在拐弯处改方向 ---- */
+  function readyText() {
+    ctx.fillStyle = 'rgba(18,17,27,0.74)';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#E8E6F0';
+    ctx.font = '600 15px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.fillText('按方向键开始', cv.width / 2, cv.height / 2 - 14);
+    ctx.fillStyle = 'rgba(232,230,240,0.55)';
+    ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.fillText('它在等你先动 · 空格重开', cv.width / 2, cv.height / 2 + 14);
+  }
+  function overText() {
+    ctx.fillStyle = 'rgba(18,17,27,0.84)';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#E8E6F0';
+    ctx.font = '600 15px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.fillText(aiOn ? '它撞死了' : '这一局结束了', cv.width / 2, cv.height / 2 - 26);
+    ctx.fillStyle = '#9B8CFF';
+    ctx.font = '500 22px "SFMono-Regular", Consolas, monospace';
+    ctx.fillText(eaten + ' 颗 · ' + steps + ' 步', cv.width / 2, cv.height / 2 + 4);
+    ctx.fillStyle = 'rgba(232,230,240,0.6)';
+    ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.fillText(aiOn ? '马上自动重开 · 点「我来玩」可以自己下场' : '空格或点一下棋盘，再来一局', cv.width / 2, cv.height / 2 + 36);
+  }
+  function ledgerMine() {
+    if (!elLedger) return;
+    var head = snake[0];
+    var man = Math.abs(head.x - food.x) + Math.abs(head.y - food.y);
+    var space = openCount(snake, head.x, head.y) / (N * N);
+    var walls = 0, near = 0;
+    for (var k = 0; k < 4; k++) {
+      var ax = head.x + DIRS[k][0], ay = head.y + DIRS[k][1];
+      if (ax < 0 || ay < 0 || ax >= N || ay >= N) walls++;
+      else if (occIn(snake, ax, ay)) near++;
+    }
+    var rows = [
+      ['朝果实（越近越大）', -man / N],
+      ['剩空间（还能走多少格）', space],
+      ['离墙', -walls / 4],
+      ['离身（别贴着自己）', -near / 4]
+    ];
+    var html = '<div class="ledger-title">你在玩 · 蛇头这一格的四项特征</div>';
+    for (var i = 0; i < rows.length; i++) {
+      html += '<div class="ledger-row"><span>' + rows[i][0] + '</span><b>' + nf(rows[i][1], 2) + '</b></div>';
+    }
+    html += '<div class="ledger-total"><span>距果实</span><b>' + man + ' 格</b></div>';
+    elLedger.innerHTML = html;
+  }
+  function manualLoop() {
+    timer = null;
+    if (dead || aiOn || !armed) return;
+    var me = run;
+    if (queuedDir !== null && (queuedDir - dir + 4) % 4 !== 2) dir = queuedDir;
+    queuedDir = null;
+    advance();
+    draw(); hud(); ledgerMine();
+    if (dead) {
+      myBest = Math.max(myBest, eaten); minePlayed = true;
+      hud(); overText();
+      return;
+    }
+    if (me === run) timer = window.setTimeout(manualLoop, 132);
+  }
+  function startManual() {
+    if (timer) return;
+    if (dead || aiOn || !armed) return;
+    manualLoop();
+  }
+  function turnTo(k) {
+    if (dead) reset();
+    if (aiOn || dead) return;
+    if ((k - dir + 4) % 4 === 2) return;         // 180° 掉头（那是自己的身体）不允许
+    queuedDir = k;
+    armed = true;
+    if (!timer) startManual();
+  }
+  function setAI(on) {
+    aiOn = !!on;
+    if (btnAI) {
+      btnAI.textContent = aiOn ? 'AI 接管：开' : '我来玩';
+      btnAI.classList.toggle('is-on', aiOn);
+    }
+    reset();                        // 换人就从同一个开局重打一局，成绩才可比
+  }
+
+  function reset() {
+    stopLoop();
+    snake = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }];
+    dir = 1; eaten = 0; steps = 0; dead = false; queuedDir = null;
+    food = spawn(snake, Math.random);
+    draw(); hud(); clearLedger();
+    if (aiOn) { armed = true; startLoop(); }
+    else { armed = false; ledgerMine(); readyText(); }
+  }
+
+  /* ---- 学习曲线 ---- */
+  function chartFrame() {
+    var cssW = chart.clientWidth || 560;
+    var cssH = Math.round(Math.max(130, Math.min(210, cssW * 0.3)));
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    chart.width = Math.round(cssW * dpr);
+    chart.height = Math.round(cssH * dpr);
+    chart.style.height = cssH + 'px';
+    var g = chart.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { g: g, w: cssW, h: cssH };
+  }
+  function drawChart() {
+    if (!chart) return;
+    var f = chartFrame(), g = f.g, Wp = f.w, Hp = f.h;
+    g.fillStyle = '#12111B'; g.fillRect(0, 0, Wp, Hp);
+    var padL = 30, padR = 10, padT = 12, padB = 18;
+    var maxY = 12;
+    for (var i = 0; i < hist.length; i++) maxY = Math.max(maxY, hist[i].best, hist[i].avg);
+    var steps1 = [5, 10, 20, 25, 50, 100];
+    maxY = 100;
+    for (var si = 0; si < steps1.length; si++) { if (steps1[si] * 4 >= maxY) { maxY = steps1[si] * 4; break; } }
+    var peak = 12;
+    for (var i3 = 0; i3 < hist.length; i3++) peak = Math.max(peak, hist[i3].best, hist[i3].avg);
+    for (var si2 = 0; si2 < steps1.length; si2++) { if (steps1[si2] * 4 >= peak) { maxY = steps1[si2] * 4; break; } }
+    var xAt = function (i) { return padL + (Wp - padL - padR) * (GENS <= 1 ? 0 : i / (GENS - 1)); };
+    var yAt = function (v) { return Hp - padB - (Hp - padT - padB) * Math.min(1, v / maxY); };
+    g.strokeStyle = 'rgba(255,255,255,0.08)';
+    g.lineWidth = 1;
+    for (var r = 0; r <= 4; r++) {
+      var yy = padT + (Hp - padT - padB) * r / 4;
+      g.beginPath(); g.moveTo(padL, yy); g.lineTo(Wp - padR, yy); g.stroke();
+    }
+    g.fillStyle = 'rgba(171,168,188,0.9)';
+    g.font = '9px "SFMono-Regular", Consolas, monospace';
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    for (var q = 0; q <= 4; q++) {
+      g.fillText(Math.round(maxY * (4 - q) / 4), padL - 5, padT + (Hp - padT - padB) * q / 4);
+    }
+    if (hist.length > 1) {
+      var draw = function (key, color) {
+        g.strokeStyle = color; g.lineWidth = 1.6; g.beginPath();
+        for (var i2 = 0; i2 < hist.length; i2++) {
+          var px = xAt(i2), py = yAt(hist[i2][key]);
+          if (i2 === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        }
+        g.stroke();
+      };
+      draw('avg', 'rgba(95,201,222,0.85)');
+      draw('best', 'rgba(155,140,255,1)');
+    }
+    g.textAlign = 'left'; g.textBaseline = 'top';
+    g.fillText('0 代', padL, Hp - padB + 5);
+    g.textAlign = 'right';
+    g.fillText(GENS + ' 代', Wp - padR, Hp - padB + 5);
+  }
+
+  /* ---- 训练 ---- */
+  function trainGen() {
+    var cands = [], i, k;
+    for (i = 0; i < POP; i++) {
+      var wt = [];
+      for (k = 0; k < 4; k++) wt.push(mean[k] + sigma[k] * gauss());
+      var sum = 0;
+      for (var r = 0; r < ROUNDS; r++) sum += simulate(wt, 5000 + gen * 17 + r * 91, CAP);
+      cands.push({ w: wt, fit: sum / ROUNDS });
+    }
+    cands.sort(function (a, b) { return b.fit - a.fit; });
+    if (cands[0].fit > archFit) { archFit = cands[0].fit; archW = cands[0].w.slice(); }
+    var el = cands.slice(0, ELITE);
+    for (k = 0; k < 4; k++) {
+      var mu = 0;
+      for (i = 0; i < ELITE; i++) mu += el[i].w[k];
+      mu /= ELITE;
+      var sg = 0;
+      for (i = 0; i < ELITE; i++) sg += Math.pow(el[i].w[k] - mu, 2);
+      sg = Math.sqrt(sg / ELITE);
+      mean[k] = mu;
+      sigma[k] = Math.max(0.08, sg * 1.2);
+    }
+    var avg = cands.reduce(function (a, c) { return a + c.fit; }, 0) / POP;
+    hist.push({ best: cands[0].fit, avg: avg });
+    gen++;
+    drawChart();
+    if (elTag) elTag.textContent = '第 ' + gen + ' 代';
+    if (elGen) elGen.textContent = gen + ' / ' + GENS;
+    if (elNote) elNote.textContent = '刚学完第 ' + gen + ' 代：最好的一组能吃到 ' + cands[0].fit.toFixed(0) + ' 个果实（种群均值 ' + avg.toFixed(0) + '）。';
+    if (gen < GENS) {
+      window.setTimeout(trainGen, 0);
+    } else {
+      training = false;
+      W = archW.slice();
+      if (btnTrain) { btnTrain.textContent = '再学 30 代'; btnTrain.classList.remove('is-on'); }
+      if (elTag) elTag.textContent = '收敛';
+      if (elNote) elNote.textContent = '学完了：历史最佳一组平均 ' + archFit.toFixed(1) + ' 个果实，权重 [' + archW.map(function (v) { return v.toFixed(2); }).join(', ') + ']。';
+      reset();
+    }
+  }
+  function startTrain() {
+    if (training) return;
+    training = true; gen = 0; hist = [];
+    if (btnTrain) { btnTrain.textContent = '训练中…'; btnTrain.classList.add('is-on'); }
+    if (elTag) elTag.textContent = '第 0 代';
+    drawChart();
+    window.setTimeout(trainGen, 30);
+  }
+
+  if (btnTrain) btnTrain.addEventListener('click', startTrain);
+  if (btnAI) btnAI.addEventListener('click', function () { setAI(!aiOn); });
+  if (btnReset) btnReset.addEventListener('click', reset);
+
+  var KEYMAP = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, W: 0, D: 1, S: 2, A: 3 };
+  function onKey(e) {
+    if (e.key === ' ' || e.key === 'Spacebar') {
+      if (aiOn || !dead) return;
+      e.preventDefault(); reset(); return;
+    }
+    var k = KEYMAP[e.key];
+    if (k === undefined) return;
+    e.preventDefault();
+    if (aiOn) setAI(false);            // 按方向键即接管
+    turnTo(k);
+  }
+  cv.addEventListener('keydown', function (e) {
+    if (!aiOn) onKey(e);
+  });
+  cv.addEventListener('click', function () {
+    cv.focus({ preventScroll: true });
+    if (aiOn) setAI(false);
+    else if (dead) reset();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (aiOn || !hover || document.activeElement === cv) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+    onKey(e);
+  });
+  if (card) {
+    card.addEventListener('pointerenter', function () { hover = true; });
+    card.addEventListener('pointerleave', function () { hover = false; });
+  }
+  if (dpad) {
+    Array.prototype.forEach.call(dpad.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () {
+        cv.focus({ preventScroll: true });
+        if (aiOn) setAI(false);
+        turnTo(parseInt(b.getAttribute('data-dir'), 10));
+      });
+    });
+  }
+
+  /* 调试 / 自测钩子：查看当前对局状态 */
+  window.__snakeState = function () {
+    return { aiOn: aiOn, dead: dead, armed: armed, steps: steps, eaten: eaten, best: myBest, gen: gen, w: W.slice() };
+  };
+
+  reset();
+  drawChart();
+})();
+
+/* ==================== GAME 05 · AI 吃豆人（CEM 学 5 个特征权重） ==================== */
+(function () {
+  var cv = document.getElementById('pac-canvas');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var chart = document.getElementById('pac-chart');
+  var CELL = 22;
+  var MAP = [
+    '###############',
+    '#......#......#',
+    '#.##.#.#.#.##.#',
+    '#o##.#...#.##o#',
+    '#.##.#.#.#.##.#',
+    '#.............#',
+    '#.##.#.#.#.##.#',
+    '#....#...#....#',
+    '#.##.#.#.#.##.#',
+    '#o...........o#',
+    '#.##.#.#.#.##.#',
+    '#......#......#',
+    '###############'
+  ];
+  var MW = MAP[0].length, MH = MAP.length;
+  var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+  var elScore = document.getElementById('pc-score');
+  var elLeft = document.getElementById('pc-left');
+  var elDeaths = document.getElementById('pc-deaths');
+  var elMine = document.getElementById('pc-mine');
+  var elGen = document.getElementById('pc-gen');
+  var elNote = document.getElementById('pc-note');
+  var elLedger = document.getElementById('pc-ledger');
+  var elTag = document.getElementById('pc-curve-tag');
+  var btnTrain = document.getElementById('pc-train');
+  var btnAI = document.getElementById('pc-ai');
+  var btnReset = document.getElementById('pc-reset');
+  var dpad = document.getElementById('pac-dpad');
+  var card = cv.closest('.game-card');
+
+  var CAP = 420, POP = 8, ELITE = 3, GENS = 20, ROUNDS = 2;
+  var PW = [1, 0, 0.5, 0, 0];
+  var mean = PW.slice(), sigma = [0.06, 0.05, 0.06, 0.06, 0.05];
+  var archW = PW.slice(), archFit = -1, baseScore = 50, baseSet = false, bestSeen = -1, stale = 0;
+  var hist = [], gen = 0, training = false;
+
+  var pac, dir, ghosts, grid, left, score, scared, over, timer = null, aiOn = true, deaths = 0, steps = 0, run = 0;
+  var myBest = 0, minePlayed = false, wantDir = null, hover = false, armed = true;
+
+  function isWall(x, y) { return x < 0 || y < 0 || x >= MW || y >= MH || MAP[y][x] === '#'; }
+  function bfs(sx, sy, blocked) {              // blocked: 可选，Uint8Array，1 表示这格被别的幽灵占着
+    var d = new Int32Array(MW * MH).fill(-1);
+    var q = [sy * MW + sx];
+    d[sy * MW + sx] = 0;
+    for (var i = 0; i < q.length; i++) {
+      var cur = q[i], cx = cur % MW, cy = (cur / MW) | 0;
+      for (var k = 0; k < 4; k++) {
+        var nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
+        if (isWall(nx, ny)) continue;
+        if (blocked && blocked[ny * MW + nx]) continue;
+        var id = ny * MW + nx;
+        if (d[id] >= 0) continue;
+        d[id] = d[cur] + 1; q.push(id);
+      }
+    }
+    return d;
+  }
+
+  function newGame() {
+    grid = [];
+    left = 0;
+    for (var y = 0; y < MH; y++) {
+      grid[y] = [];
+      for (var x = 0; x < MW; x++) {
+        var c = MAP[y][x];
+        grid[y][x] = (c === '.' || c === 'o') ? c : ' ';
+        if (c === '.' || c === 'o') left++;
+      }
+    }
+    pac = { x: 3, y: 11 };
+    dir = 1;
+    ghosts = [
+      { x: 1, y: 5, hx: 1, hy: 5, eaten: false, color: '#FF8A7A', px: -1, py: -1 },
+      { x: 13, y: 5, hx: 13, hy: 5, eaten: false, color: '#9B8CFF', px: -1, py: -1 },
+      { x: 7, y: 3, hx: 7, hy: 3, eaten: false, color: '#5FC9DE', px: -1, py: -1 }
+    ];
+    score = 0; scared = 0; over = false; steps = 0;
+  }
+
+  function pelletField() {
+    var d = new Int32Array(MW * MH).fill(-1), q = [];
+    for (var y = 0; y < MH; y++) for (var x = 0; x < MW; x++) {
+      if (grid[y][x] === '.' || grid[y][x] === 'o') { d[y * MW + x] = 0; q.push(y * MW + x); }
+    }
+    for (var i = 0; i < q.length; i++) {
+      var cur = q[i], cx = cur % MW, cy = (cur / MW) | 0;
+      for (var k = 0; k < 4; k++) {
+        var nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
+        if (isWall(nx, ny)) continue;
+        var id = ny * MW + nx;
+        if (d[id] >= 0) continue;
+        d[id] = d[cur] + 1; q.push(id);
+      }
+    }
+    return d;
+  }
+
+  function choose(wt) {
+    var pf = pelletField();
+    var gd = ghosts.map(function (g) { return bfs(g.x, g.y); });
+    var bestA = -1, bestS = -1e9, bestF = null, rows = [];
+    for (var a = 0; a < 4; a++) {
+      var nx = pac.x + DIRS[a][0], ny = pac.y + DIRS[a][1];
+      if (isWall(nx, ny)) continue;
+      var id = ny * MW + nx;
+      var dPellet = pf[id]; if (dPellet < 0) dPellet = 60;
+      var threat = 0;
+      for (var g = 0; g < gd.length; g++) {
+        var dg = gd[g][id]; if (dg < 0) dg = 40;
+        var t = scared > 0 ? -8 / (1 + dg) : 8 / (1 + dg);
+        if (t > threat) threat = t;
+      }
+      var kind = grid[ny][nx];
+      var f2 = kind === 'o' ? 1 : 0;
+      var open = 0;
+      for (var b = 0; b < 4; b++) if (!isWall(nx + DIRS[b][0], ny + DIRS[b][1])) open++;
+      var f3 = open / 3, f4 = open <= 1 ? 1 : 0;
+      var f = [-dPellet, -threat, f2, f3, -f4];
+      var sc = wt[0] * f[0] + wt[1] * f[1] + wt[2] * f[2] + wt[3] * f[3] + wt[4] * f[4];
+      rows.push({ a: a, f: f, sc: sc });
+      if (sc > bestS) { bestS = sc; bestA = a; bestF = f; }
+    }
+    return { a: bestA, rows: rows, f: bestF };
+  }
+
+  function movePac(a) {
+    pac.x += DIRS[a][0]; pac.y += DIRS[a][1]; dir = a;
+    var c = grid[pac.y][pac.x];
+    if (c === '.' || c === 'o') {
+      score += c === 'o' ? 50 : 10;
+      if (c === 'o') { scared = 40; ghosts.forEach(function (g) { g.eaten = false; }); }
+      grid[pac.y][pac.x] = ' '; left--;
+    }
+  }
+  function ghostGoal(i) {
+    // 三只走同一个最短路径会精确叠成一格（看起来像「幽灵变少了」），所以分头：正面 / 抄前路 / 兜侧面
+    if (i === 0) return pac;
+    var fwd = DIRS[dir], side = DIRS[(dir + 1) % 4];
+    var tx, ty;
+    if (i === 1) { tx = pac.x + fwd[0] * 2; ty = pac.y + fwd[1] * 2; }
+    else { tx = pac.x + side[0] * 2; ty = pac.y + side[1] * 2; }
+    if (isWall(tx, ty)) {                          // 目标落在墙里就退一格，再不行就只能盯人
+      if (i === 2) { tx = pac.x - side[0]; ty = pac.y - side[1]; }
+      else { tx = pac.x + fwd[0]; ty = pac.y + fwd[1]; }
+    }
+    if (isWall(tx, ty)) return pac;
+    return { x: tx, y: ty };
+  }
+  function moveGhosts() {
+    var dp = bfs(pac.x, pac.y);                    // 从吃豆人出发的距离场
+    for (var i = 0; i < ghosts.length; i++) {
+      var g = ghosts[i];
+      var bx = g.x, by = g.y;
+      if (scared > 0) {
+        // 受惊：沿路乱窜，但不许一步折回刚才那格（否则会在两格之间来回抖）
+        var opts = [], a2;
+        for (a2 = 0; a2 < 4; a2++) {
+          var ox = g.x + DIRS[a2][0], oy = g.y + DIRS[a2][1];
+          if (isWall(ox, oy) || (g.px === ox && g.py === oy)) continue;
+          opts.push(a2);
+        }
+        if (!opts.length) {                        // 进了死胡同，只能原路退出
+          for (a2 = 0; a2 < 4; a2++) {
+            if (!isWall(g.x + DIRS[a2][0], g.y + DIRS[a2][1])) opts.push(a2);
+          }
+        }
+        if (opts.length) {
+          var pick = opts[(g.x * 7 + g.y * 13 + i * 5 + steps * 11) % opts.length];
+          bx = g.x + DIRS[pick][0]; by = g.y + DIRS[pick][1];
+        }
+      } else {
+        // 追人：往各自目标更近的邻格走（距离场严格递减，不会打转）
+        var tg = ghostGoal(i);
+        var occ = new Uint8Array(MW * MH);           // 别的幽灵站着的格子先绕开，免得三只叠成一格
+        for (var k2 = 0; k2 < ghosts.length; k2++) {
+          if (k2 !== i) occ[ghosts[k2].y * MW + ghosts[k2].x] = 1;
+        }
+        var fld = (tg.x === pac.x && tg.y === pac.y) ? bfs(pac.x, pac.y, occ) : bfs(tg.x, tg.y, occ);
+        if (fld[g.y * MW + g.x] < 0) {               // 唯一通路被队友堵住，就只能叠上去
+          fld = (tg.x === pac.x && tg.y === pac.y) ? dp : bfs(tg.x, tg.y);
+        }
+        var best = -1e9;
+        for (var a = 0; a < 4; a++) {
+          var nx = g.x + DIRS[a][0], ny = g.y + DIRS[a][1];
+          if (isWall(nx, ny)) continue;
+          var d = fld[ny * MW + nx];
+          if (d < 0) continue;
+          var v = -d * 10 - ((g.px === nx && g.py === ny) ? 1 : 0);   // 距离优先，平局时别回头
+          if (v > best) { best = v; bx = nx; by = ny; }
+        }
+      }
+      g.px = g.x; g.py = g.y;                      // 记住这一步的起点，供下一帧判回头
+      g.x = bx; g.y = by;
+    }
+  }
+  function collide() {
+    for (var i = 0; i < ghosts.length; i++) {
+      if (ghosts[i].x === pac.x && ghosts[i].y === pac.y) {
+        if (scared > 0) {
+          if (!ghosts[i].eaten) { score += 200; ghosts[i].eaten = true; }
+          ghosts[i].x = ghosts[i].hx; ghosts[i].y = ghosts[i].hy;
+          ghosts[i].px = -1; ghosts[i].py = -1;
+        } else return true;
+      }
+    }
+    return false;
+  }
+
+  function draw() {
+    ctx.fillStyle = '#12111B';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    for (var y = 0; y < MH; y++) {
+      for (var x = 0; x < MW; x++) {
+        if (MAP[y][x] === '#') {
+          ctx.fillStyle = 'rgba(109,95,199,0.30)';
+          ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
+          ctx.strokeStyle = 'rgba(155,140,255,0.42)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x * CELL + 1.5, y * CELL + 1.5, CELL - 3, CELL - 3);
+        }
+      }
+    }
+    for (var y2 = 0; y2 < MH; y2++) for (var x2 = 0; x2 < MW; x2++) {
+      var c = grid[y2][x2];
+      if (c === '.') {
+        ctx.fillStyle = '#E8E6F0';
+        ctx.beginPath(); ctx.arc(x2 * CELL + CELL / 2, y2 * CELL + CELL / 2, 2, 0, Math.PI * 2); ctx.fill();
+      } else if (c === 'o') {
+        // 能量豆：外圈光晕 + 呼吸，和普通豆一眼能分开，玩家才知道自己吃的是什么
+        var ox = x2 * CELL + CELL / 2, oy = y2 * CELL + CELL / 2;
+        var ph = 0.5 + 0.5 * Math.sin(Date.now() / 260);
+        ctx.fillStyle = 'rgba(255,209,102,0.16)';
+        ctx.beginPath(); ctx.arc(ox, oy, 7 + ph * 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFD166';
+        ctx.beginPath(); ctx.arc(ox, oy, 4.2 + ph * 1.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // 幽灵
+    for (var i = 0; i < ghosts.length; i++) {
+      var g = ghosts[i], cx = g.x * CELL + CELL / 2, cy = g.y * CELL + CELL / 2;
+      var isScared = scared > 0;
+      var blink = isScared && scared <= 12 && (Math.floor(scared / 2) % 2 === 0);   // 最后 12 步闪：快醒了
+      ctx.globalAlpha = (isScared && g.eaten) ? 0.3 : 1;      // 已被吃掉的先虚着，别像「凭空消失」
+      ctx.fillStyle = isScared ? (blink ? '#EDEAFF' : '#3D6FA8') : g.color;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 1, CELL * 0.36, Math.PI, 0);
+      ctx.lineTo(cx + CELL * 0.36, cy + CELL * 0.32);
+      ctx.lineTo(cx, cy + CELL * 0.2);
+      ctx.lineTo(cx - CELL * 0.36, cy + CELL * 0.32);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = isScared ? '#DCE7FF' : '#12111B';
+      ctx.beginPath(); ctx.arc(cx - 3, cy - 3, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + 3, cy - 3, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    // 吃豆人
+    var px = pac.x * CELL + CELL / 2, py = pac.y * CELL + CELL / 2;
+    var mouth = 0.28 * Math.PI;
+    var ang = [-Math.PI / 2, 0, Math.PI / 2, Math.PI][dir];
+    ctx.fillStyle = '#FFD166';
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.arc(px, py, CELL * 0.4, ang + mouth, ang - mouth + Math.PI * 2);
+    ctx.closePath(); ctx.fill();
+
+    if (scared > 0) {                             // 受惊条压在最下面那行墙上，不挡豆
+      ctx.fillStyle = 'rgba(61,111,168,0.9)';
+      ctx.fillRect(0, cv.height - CELL, cv.width, CELL);
+      ctx.fillStyle = '#EAF2FF';
+      ctx.font = '600 11px system-ui, -apple-system, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('能量豆发威 · 幽灵受惊还剩 ' + scared + ' 步 · 撞上去 +200', cv.width / 2, cv.height - CELL / 2);
+    }
+  }
+
+  function hud() {
+    if (elScore) elScore.textContent = score;
+    if (elLeft) elLeft.textContent = left;
+    if (elDeaths) elDeaths.textContent = deaths;
+    if (elMine) elMine.textContent = minePlayed ? myBest + ' 分' : '—';
+    if (elGen) elGen.textContent = gen + ' / ' + GENS;
+  }
+  function nf(v, d) { return (v >= 0 ? '+' : '') + v.toFixed(d); }
+  function ledger(c) {
+    if (!elLedger || !c.rows.length) return;
+    var names = ['近豆', '避幽灵', '能量豆', '开阔', '非死路'];
+    var html = '<div class="ledger-title">它此刻权衡的 5 项 · 选第 ' + (c.a + 1) + ' 个方向</div>';
+    for (var i = 0; i < names.length; i++) {
+      html += '<div class="ledger-row"><span>' + names[i] + ' × ' + nf(PW[i], 2) + '</span><b>' + nf(PW[i] * c.f[i], 2) + '</b></div>';
+    }
+    elLedger.innerHTML = html;
+  }
+
+  function stopLoop() {                     // 换人 / 重开时掐断场上所有计时链
+    run++;
+    if (timer) { clearTimeout(timer); timer = null; }
+  }
+  function tick() {
+    timer = null;
+    if (over || !aiOn) return;
+    var me = run;
+    var c = choose(PW);
+    if (c.a < 0) { over = true; draw(); hud(); overText(false); autoRestart(); return; }
+    ledger(c);
+    movePac(c.a);
+    if (scared > 0) scared--;
+    moveGhosts();
+    steps++;
+    var win = false;
+    if (collide()) { over = true; deaths++; }
+    else if (left <= 0) { over = true; win = true; }
+    draw(); hud();
+    if (over) { overText(win); if (aiOn) autoRestart(); return; }
+    if (me === run) timer = window.setTimeout(tick, 118);
+  }
+  function startLoop() {
+    if (timer || over || !aiOn) return;
+    tick();
+  }
+  function autoRestart() {                   // AI 死后停两秒，自己再来一局，像演示循环
+    window.setTimeout(function () { if (aiOn && over) reset(); }, 2200);
+  }
+
+  /* ---- 我来玩：方向键给方向，撞墙才停，幽灵照旧追 ---- */
+  var DIRNAME = ['上', '右', '下', '左'];
+  function overText(win) {
+    ctx.fillStyle = 'rgba(18,17,27,0.84)';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#E8E6F0';
+    ctx.font = '600 15px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.fillText(aiOn ? (win ? '它把豆吃完了' : '它被抓了') : (win ? '豆吃完了' : '被抓住了'), cv.width / 2, cv.height / 2 - 26);
+    ctx.fillStyle = '#FFD166';
+    ctx.font = '500 24px "SFMono-Regular", Consolas, monospace';
+    ctx.fillText(score + ' 分', cv.width / 2, cv.height / 2 + 4);
+    ctx.fillStyle = 'rgba(232,230,240,0.6)';
+    ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.fillText(aiOn ? '马上自动重开 · 点「我来玩」可以自己下场' : '空格或点一下迷宫，再来一局', cv.width / 2, cv.height / 2 + 36);
+  }
+  function ledgerMine() {
+    if (!elLedger) return;
+    var c = choose(PW);
+    var agree = c.a === dir;
+    var html = '<div class="ledger-title">你在玩 · 它这一刻会怎么走</div>';
+    html += '<div class="ledger-row"><span>你按着</span><b>往' + DIRNAME[dir] + '</b></div>';
+    html += '<div class="ledger-row"><span>它（当前权重）会选</span><b>' + (c.a >= 0 ? '往' + DIRNAME[c.a] : '无路可走') + '</b></div>';
+    html += '<div class="ledger-row"><span>幽灵状态</span><b>' + (scared > 0 ? '受惊 ' + scared + ' 步' : '在追你') + '</b></div>';
+    html += '<div class="ledger-total"><span>' + (agree ? '这一格你们俩想到一块了' : '这一格你们俩选的不是同一个方向') + '</span><b>' + (agree ? '✓' : '≠') + '</b></div>';
+    elLedger.innerHTML = html;
+  }
+  function manualTick() {
+    timer = null;
+    if (over || aiOn || !armed) return;
+    var me = run;
+    if (wantDir !== null) {
+      var wx = pac.x + DIRS[wantDir][0], wy = pac.y + DIRS[wantDir][1];
+      if (!isWall(wx, wy)) { dir = wantDir; wantDir = null; }   // 转不过去就等下一个路口
+    }
+    var nx = pac.x + DIRS[dir][0], ny = pac.y + DIRS[dir][1];
+    if (!isWall(nx, ny)) movePac(dir);
+    if (scared > 0) scared--;
+    moveGhosts();
+    steps++;
+    var win = false;
+    if (collide()) { over = true; deaths++; }
+    else if (left <= 0) { over = true; win = true; }
+    if (over) { myBest = Math.max(myBest, score); minePlayed = true; }
+    draw(); hud(); ledgerMine();
+    if (over) overText(win);
+    else if (me === run) timer = window.setTimeout(manualTick, 118);
+  }
+  function startManual() {
+    if (timer) return;
+    if (over || aiOn || !armed) return;
+    manualTick();
+  }
+  function turnTo(k) {
+    if (over) reset();
+    if (aiOn || over) return;
+    wantDir = k;
+    armed = true;
+    if (!timer) startManual();
+  }
+  function setAI(on) {
+    aiOn = !!on;
+    if (btnAI) {
+      btnAI.textContent = aiOn ? 'AI 接管：开' : '我来玩';
+      btnAI.classList.toggle('is-on', aiOn);
+    }
+    reset();                        // 换人就从同一个开局重打一局，成绩才可比
+  }
+
+  function clearLedger() {
+    if (elLedger) elLedger.innerHTML = '<div class="ledger-title">它此刻权衡的 5 项</div><div class="ledger-row"><span>等待开局…</span><b>—</b></div>';
+  }
+
+  function readyTextPac() {
+    ctx.fillStyle = 'rgba(18,17,27,0.74)';
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#E8E6F0';
+    ctx.font = '600 15px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.fillText('按方向键开始', cv.width / 2, cv.height / 2 - 14);
+    ctx.fillStyle = 'rgba(232,230,240,0.55)';
+    ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.fillText('三只幽灵在路口等你 · 空格重开', cv.width / 2, cv.height / 2 + 14);
+  }
+
+  function reset() {
+    stopLoop();
+    newGame();
+    wantDir = null;
+    draw(); hud();
+    clearLedger();
+    if (aiOn) { armed = true; startLoop(); }
+    else { armed = false; ledgerMine(); readyTextPac(); }
+  }
+
+  /* ---- 曲线 ---- */
+  function chartFrame() {
+    var cssW = chart.clientWidth || 560;
+    var cssH = Math.round(Math.max(130, Math.min(210, cssW * 0.3)));
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    chart.width = Math.round(cssW * dpr);
+    chart.height = Math.round(cssH * dpr);
+    chart.style.height = cssH + 'px';
+    var g = chart.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { g: g, w: cssW, h: cssH };
+  }
+  function drawChart() {
+    if (!chart) return;
+    var f = chartFrame(), g = f.g, Wp = f.w, Hp = f.h;
+    g.fillStyle = '#12111B'; g.fillRect(0, 0, Wp, Hp);
+    var padL = 34, padR = 10, padT = 12, padB = 18;
+    var peak2 = 200;
+    for (var i = 0; i < hist.length; i++) peak2 = Math.max(peak2, hist[i].best, hist[i].avg);
+    var steps2 = [50, 100, 250, 500, 1000, 1500, 2500, 5000];
+    var maxY = 2000;
+    for (var sj = 0; sj < steps2.length; sj++) { if (steps2[sj] * 4 >= peak2) { maxY = steps2[sj] * 4; break; } }
+    var xAt = function (i) { return padL + (Wp - padL - padR) * (GENS <= 1 ? 0 : i / (GENS - 1)); };
+    var yAt = function (v) { return Hp - padB - (Hp - padT - padB) * Math.min(1, v / maxY); };
+    g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 1;
+    for (var r = 0; r <= 4; r++) {
+      var yy = padT + (Hp - padT - padB) * r / 4;
+      g.beginPath(); g.moveTo(padL, yy); g.lineTo(Wp - padR, yy); g.stroke();
+    }
+    g.fillStyle = 'rgba(171,168,188,0.9)';
+    g.font = '9px "SFMono-Regular", Consolas, monospace';
+    g.textAlign = 'right'; g.textBaseline = 'middle';
+    for (var q = 0; q <= 4; q++) g.fillText(Math.round(maxY * (4 - q) / 4), padL - 5, padT + (Hp - padT - padB) * q / 4);
+    // 手写基线
+    g.save();
+    g.strokeStyle = 'rgba(138,135,160,0.75)';
+    g.setLineDash([4, 4]);
+    g.beginPath(); g.moveTo(padL, yAt(baseScore)); g.lineTo(Wp - padR, yAt(baseScore)); g.stroke();
+    g.restore();
+    g.textAlign = 'left'; g.textBaseline = 'bottom';
+    g.fillStyle = 'rgba(171,168,188,0.95)';
+    g.fillText('手写基线 ' + baseScore, padL + 4, yAt(baseScore) - 3);
+    if (hist.length > 1) {
+      var drawLine = function (key, color) {
+        g.strokeStyle = color; g.lineWidth = 1.6; g.beginPath();
+        for (var i2 = 0; i2 < hist.length; i2++) {
+          var px = xAt(i2), py = yAt(hist[i2][key]);
+          if (i2 === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        }
+        g.stroke();
+      };
+      drawLine('avg', 'rgba(95,201,222,0.85)');
+      drawLine('best', 'rgba(155,140,255,1)');
+    }
+    g.textAlign = 'left'; g.textBaseline = 'top';
+    g.fillStyle = 'rgba(171,168,188,0.9)';
+    g.fillText('0 代', padL, Hp - padB + 5);
+    g.textAlign = 'right';
+    g.fillText(GENS + ' 代', Wp - padR, Hp - padB + 5);
+  }
+
+  /* ---- 模拟（训练用，不渲染） ---- */
+  function simulate(wt, seed, cap) {
+    var saveGrid = grid, savePac = pac, saveGhosts = ghosts, saveScore = score, saveScared = scared, saveLeft = left, saveSteps = steps;
+    var g2 = [];
+    for (var y = 0; y < MH; y++) {
+      g2[y] = [];
+      for (var x = 0; x < MW; x++) g2[y][x] = MAP[y][x];
+    }
+    var p2 = { x: 3, y: 11 };
+    var gh2 = [
+      { x: 1, y: 5, hx: 1, hy: 5, eaten: false, color: '#FF8A7A', px: -1, py: -1 },
+      { x: 13, y: 5, hx: 13, hy: 5, eaten: false, color: '#9B8CFF', px: -1, py: -1 },
+      { x: 7, y: 3, hx: 7, hy: 3, eaten: false, color: '#5FC9DE', px: -1, py: -1 }
+    ];
+    var sc = 0, scd = 0, lf = 0, st = 0, dir2 = 1;
+    for (var y3 = 0; y3 < MH; y3++) for (var x3 = 0; x3 < MW; x3++) {
+      if (g2[y3][x3] === '.' || g2[y3][x3] === 'o') lf++;
+    }
+
+    // 局部版的场计算，避免污染实时状态
+    function isW(x, y) { return x < 0 || y < 0 || x >= MW || y >= MH || MAP[y][x] === '#'; }
+    function bfsFrom(sx, sy, blocked) {
+      var d = new Int32Array(MW * MH).fill(-1), q = [sy * MW + sx];
+      d[sy * MW + sx] = 0;
+      for (var i = 0; i < q.length; i++) {
+        var cur = q[i], cx = cur % MW, cy = (cur / MW) | 0;
+        for (var k = 0; k < 4; k++) {
+          var nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
+          if (isW(nx, ny)) continue;
+          if (blocked && blocked[ny * MW + nx]) continue;
+          var id = ny * MW + nx;
+          if (d[id] >= 0) continue;
+          d[id] = d[cur] + 1; q.push(id);
+        }
+      }
+      return d;
+    }
+    function pField() {
+      var d = new Int32Array(MW * MH).fill(-1), q = [];
+      for (var y4 = 0; y4 < MH; y4++) for (var x4 = 0; x4 < MW; x4++) {
+        if (g2[y4][x4] === '.' || g2[y4][x4] === 'o') { d[y4 * MW + x4] = 0; q.push(y4 * MW + x4); }
+      }
+      for (var i2 = 0; i2 < q.length; i2++) {
+        var cur2 = q[i2], cx2 = cur2 % MW, cy2 = (cur2 / MW) | 0;
+        for (var k2 = 0; k2 < 4; k2++) {
+          var nx2 = cx2 + DIRS[k2][0], ny2 = cy2 + DIRS[k2][1];
+          if (isW(nx2, ny2)) continue;
+          var id2 = ny2 * MW + nx2;
+          if (d[id2] >= 0) continue;
+          d[id2] = d[cur2] + 1; q.push(id2);
+        }
+      }
+      return d;
+    }
+
+    while (st < cap && lf > 0) {
+      st++;
+      var pf2 = pField();
+      var gd2 = [];
+      for (var gi = 0; gi < gh2.length; gi++) gd2.push(bfsFrom(gh2[gi].x, gh2[gi].y));
+      var bA = -1, bS = -1e9;
+      for (var a = 0; a < 4; a++) {
+        var nx3 = p2.x + DIRS[a][0], ny3 = p2.y + DIRS[a][1];
+        if (isW(nx3, ny3)) continue;
+        var id3 = ny3 * MW + nx3;
+        var dp3 = pf2[id3]; if (dp3 < 0) dp3 = 60;
+        var th = 0;
+        for (var gj = 0; gj < gd2.length; gj++) {
+          var dg2 = gd2[gj][id3]; if (dg2 < 0) dg2 = 40;
+          var tt = scd > 0 ? -8 / (1 + dg2) : 8 / (1 + dg2);
+          if (tt > th) th = tt;
+        }
+        var kind2 = g2[ny3][nx3];
+        var op = 0;
+        for (var b2 = 0; b2 < 4; b2++) if (!isW(nx3 + DIRS[b2][0], ny3 + DIRS[b2][1])) op++;
+        var ff = [-dp3, -th, kind2 === 'o' ? 1 : 0, op / 3, op <= 1 ? -1 : 0];
+        var ss = wt[0] * ff[0] + wt[1] * ff[1] + wt[2] * ff[2] + wt[3] * ff[3] + wt[4] * ff[4];
+        if (ss > bS) { bS = ss; bA = a; }
+      }
+      if (bA < 0) break;
+      p2.x += DIRS[bA][0]; p2.y += DIRS[bA][1]; dir2 = bA;
+      var cc = g2[p2.y][p2.x];
+      if (cc === '.' || cc === 'o') {
+        sc += cc === 'o' ? 50 : 10;
+        if (cc === 'o') { scd = 40; for (var ge = 0; ge < gh2.length; ge++) gh2[ge].eaten = false; }
+        g2[p2.y][p2.x] = ' '; lf--;
+      }
+      if (scd > 0) scd--;
+
+      var dpField = bfsFrom(p2.x, p2.y);
+      for (var gk = 0; gk < gh2.length; gk++) {
+        var gg = gh2[gk];
+        var bx = gg.x, by = gg.y;
+        if (scd > 0) {
+          var opts2 = [], a5;
+          for (a5 = 0; a5 < 4; a5++) {
+            var ox2 = gg.x + DIRS[a5][0], oy2 = gg.y + DIRS[a5][1];
+            if (isW(ox2, oy2) || (gg.px === ox2 && gg.py === oy2)) continue;
+            opts2.push(a5);
+          }
+          if (!opts2.length) {
+            for (a5 = 0; a5 < 4; a5++) {
+              if (!isW(gg.x + DIRS[a5][0], gg.y + DIRS[a5][1])) opts2.push(a5);
+            }
+          }
+          if (opts2.length) {
+            var pick2 = opts2[(gg.x * 7 + gg.y * 13 + gk * 5 + st * 11) % opts2.length];
+            bx = gg.x + DIRS[pick2][0]; by = gg.y + DIRS[pick2][1];
+          }
+        } else {
+          var tgx = p2.x, tgy = p2.y;
+          if (gk === 1) { tgx = p2.x + DIRS[dir2][0] * 2; tgy = p2.y + DIRS[dir2][1] * 2; }
+          else if (gk === 2) {
+            var sd2 = (dir2 + 1) % 4;
+            tgx = p2.x + DIRS[sd2][0] * 2; tgy = p2.y + DIRS[sd2][1] * 2;
+          }
+          if (isW(tgx, tgy)) {                     // 目标落墙里就退一格，再不行只能盯人
+            if (gk === 2) { var sd3 = (dir2 + 3) % 4; tgx = p2.x + DIRS[sd3][0]; tgy = p2.y + DIRS[sd3][1]; }
+            else if (gk === 1) { tgx = p2.x + DIRS[dir2][0]; tgy = p2.y + DIRS[dir2][1]; }
+          }
+          if (isW(tgx, tgy)) { tgx = p2.x; tgy = p2.y; }
+          var occ2 = new Uint8Array(MW * MH);
+          for (var ko = 0; ko < gh2.length; ko++) {
+            if (ko !== gk) occ2[gh2[ko].y * MW + gh2[ko].x] = 1;
+          }
+          var fld2 = bfsFrom(tgx, tgy, occ2);
+          if (fld2[gg.y * MW + gg.x] < 0) fld2 = bfsFrom(tgx, tgy);
+          var bBest = -1e9;
+          for (var a3 = 0; a3 < 4; a3++) {
+            var nx4 = gg.x + DIRS[a3][0], ny4 = gg.y + DIRS[a3][1];
+            if (isW(nx4, ny4)) continue;
+            var dd4 = fld2[ny4 * MW + nx4];
+            if (dd4 < 0) continue;
+            var vv = -dd4 * 10 - ((gg.px === nx4 && gg.py === ny4) ? 1 : 0);
+            if (vv > bBest) { bBest = vv; bx = nx4; by = ny4; }
+          }
+        }
+        gg.px = gg.x; gg.py = gg.y;
+        gg.x = bx; gg.y = by;
+      }
+      for (var gm = 0; gm < gh2.length; gm++) {
+        if (gh2[gm].x === p2.x && gh2[gm].y === p2.y) {
+          if (scd > 0) {
+            if (!gh2[gm].eaten) { sc += 200; gh2[gm].eaten = true; }
+            gh2[gm].x = gh2[gm].hx; gh2[gm].y = gh2[gm].hy;
+            gh2[gm].px = -1; gh2[gm].py = -1;
+          } else return sc;
+        }
+      }
+    }
+    return sc;
+  }
+
+  function gauss() {
+    var u = 0, v = 0;
+    while (!u) u = Math.random();
+    while (!v) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function evalW(wt, seeds) {
+    var sum = 0;
+    for (var r = 0; r < seeds.length; r++) sum += simulate(wt, seeds[r], CAP);
+    return sum / seeds.length;
+  }
+
+  function trainGen() {
+    if (!baseSet) {
+      baseScore = Math.round(evalW(PW, [777001, 777002]));
+      baseSet = true;
+      drawChart();
+    }
+    var seeds = [];
+    for (var s = 0; s < ROUNDS; s++) seeds.push(5000 + gen * 17 + s * 91);
+    var cands = [], i, k;
+    for (i = 0; i < POP; i++) {
+      var wt = [];
+      for (k = 0; k < 5; k++) wt.push(mean[k] + sigma[k] * gauss());
+      cands.push({ w: wt, fit: evalW(wt, seeds) });
+    }
+    cands.sort(function (a, b) { return b.fit - a.fit; });
+    if (cands[0].fit > archFit) { archFit = cands[0].fit; archW = cands[0].w.slice(); }
+    if (cands[0].fit > bestSeen + 1e-6) { bestSeen = cands[0].fit; stale = 0; } else stale++;
+    var el = cands.slice(0, ELITE);
+    for (k = 0; k < 5; k++) {
+      var mu = 0;
+      for (i = 0; i < ELITE; i++) mu += el[i].w[k];
+      mu /= ELITE;
+      var sg = 0;
+      for (i = 0; i < ELITE; i++) sg += Math.pow(el[i].w[k] - mu, 2);
+      sg = Math.sqrt(sg / ELITE);
+      mean[k] = mu;
+      sigma[k] = Math.max(0.05, sg * 1.2);
+    }
+    if (stale >= 3) { for (var sr = 0; sr < 5; sr++) sigma[sr] = Math.min(2.6, sigma[sr] * 1.8); stale = 0; }
+    var avg = cands.reduce(function (a, c) { return a + c.fit; }, 0) / POP;
+    hist.push({ best: cands[0].fit, avg: avg });
+    gen++;
+    drawChart();
+    if (elTag) elTag.textContent = '第 ' + gen + ' 代';
+    if (elGen) elGen.textContent = gen + ' / ' + GENS;
+    if (elNote) elNote.textContent = '第 ' + gen + ' 代：最好的一组得 ' + cands[0].fit.toFixed(0) + ' 分（手写基线 ' + baseScore + '）。';
+    if (gen < GENS) {
+      window.setTimeout(trainGen, 0);
+    } else {
+      training = false;
+      PW = archW.slice();
+      if (btnTrain) { btnTrain.textContent = '再学 20 代'; btnTrain.classList.remove('is-on'); }
+      if (elTag) elTag.textContent = '收敛';
+      if (elNote) elNote.textContent = '学完了：最佳一组 ' + archFit.toFixed(0) + ' 分，手写基线 ' + baseScore + ' 分。权重 [' + archW.map(function (v) { return v.toFixed(2); }).join(', ') + ']。';
+      reset();
+    }
+  }
+  function startTrain() {
+    if (training) return;
+    training = true; gen = 0; hist = [];
+    if (btnTrain) { btnTrain.textContent = '训练中…'; btnTrain.classList.add('is-on'); }
+    if (elTag) elTag.textContent = '第 0 代';
+    drawChart();
+    window.setTimeout(trainGen, 30);
+  }
+
+  if (btnTrain) btnTrain.addEventListener('click', startTrain);
+  if (btnAI) btnAI.addEventListener('click', function () { setAI(!aiOn); });
+  if (btnReset) btnReset.addEventListener('click', reset);
+
+  var KEYMAP = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, W: 0, D: 1, S: 2, A: 3 };
+  function onKey(e) {
+    if (e.key === ' ' || e.key === 'Spacebar') {
+      if (aiOn || !over) return;
+      e.preventDefault(); reset(); return;
+    }
+    var k = KEYMAP[e.key];
+    if (k === undefined) return;
+    e.preventDefault();
+    if (aiOn) setAI(false);            // 按方向键即接管
+    turnTo(k);
+  }
+  cv.addEventListener('keydown', function (e) {
+    if (!aiOn) onKey(e);
+  });
+  cv.addEventListener('click', function () {
+    cv.focus({ preventScroll: true });
+    if (aiOn) setAI(false);
+    else if (over) reset();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (aiOn || !hover || document.activeElement === cv) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
+    onKey(e);
+  });
+  if (card) {
+    card.addEventListener('pointerenter', function () { hover = true; });
+    card.addEventListener('pointerleave', function () { hover = false; });
+  }
+  if (dpad) {
+    Array.prototype.forEach.call(dpad.querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () {
+        cv.focus({ preventScroll: true });
+        if (aiOn) setAI(false);
+        turnTo(parseInt(b.getAttribute('data-dir'), 10));
+      });
+    });
+  }
+
+  /* 调试 / 自测钩子：查看当前对局状态 */
+  window.__pacState = function () {
+    return { aiOn: aiOn, over: over, steps: steps, score: score, best: myBest, left: left, deaths: deaths, gen: gen,
+      pac: pac ? { x: pac.x, y: pac.y } : null, dir: dir, scared: scared,
+      ghosts: ghosts ? ghosts.map(function (g) { return { x: g.x, y: g.y }; }) : null };
+  };
+
+  reset();
+  drawChart();
+})();
+
 </script>
 </body>
 </html>
