@@ -623,6 +623,7 @@
     flex-direction: column;
     gap: 16px;
     justify-content: space-between;   /* 同一行的两张卡等高，内容少的那张把余量摊进间距 */
+    min-width: 0;
   }
   .game-head { display: flex; flex-direction: column; gap: 8px; }
   .game-tag { font-size: 11px; letter-spacing: 0.1em; color: var(--accent); }
@@ -675,32 +676,6 @@
     cursor: pointer;
   }
   .pad button:active { background: rgba(155, 140, 255, 0.2); }
-  /* ---- 手动模式的方向键盘（GAME 04 / 05） ---- */
-  .dpad {
-    display: none;                 /* 桌面用键盘；触屏宽度下才露出来（同 GAME 01 的 .pad） */
-    grid-template-columns: repeat(3, 38px);
-    grid-template-rows: repeat(2, 34px);
-    gap: 6px;
-    justify-content: center;
-    margin: 2px 0 4px;
-  }
-  .dpad button {
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: #15141F;
-    color: var(--ink);
-    font-size: 12px;
-    line-height: 1;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: background 0.15s, border-color 0.15s;
-  }
-  .dpad button:hover { background: rgba(155, 140, 255, 0.14); border-color: rgba(155, 140, 255, 0.5); }
-  .dpad button:active { background: rgba(155, 140, 255, 0.3); }
-  .dpad button:nth-child(1) { grid-column: 2; grid-row: 1; }
-  .dpad button:nth-child(2) { grid-column: 1; grid-row: 2; }
-  .dpad button:nth-child(3) { grid-column: 2; grid-row: 2; }
-  .dpad button:nth-child(4) { grid-column: 3; grid-row: 2; }
   .game-card .mode-note { font-size: 11.5px; line-height: 1.7; color: var(--ink-soft); }
   .game-card .mode-note b { color: var(--ink); font-weight: 500; }
   .ledger { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #15141F; font-size: 12.5px; }
@@ -716,6 +691,70 @@
   .games-note { margin: 26px 0 0; font-size: 13px; line-height: 1.8; color: var(--ink-soft); max-width: 980px; }
   .games-note strong { color: var(--ink); font-weight: 500; }
   .games-note code { font-family: var(--font-mono); font-size: 12px; color: var(--accent); }
+
+
+  /* ---- GAME 04：AI 坦克擂台（BYOK 多模型对战） ---- */
+  .tank-roster { display: flex; flex-wrap: wrap; gap: 7px; }
+  .tank-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 11px; color: var(--ink); background: #15141F; }
+  .tank-chip i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+  .tank-chip b { font-family: var(--font-mono); font-weight: 400; font-size: 10px; color: var(--accent); }
+  .tank-chip.is-dead { opacity: 0.38; text-decoration: line-through; }
+  .tank-stage { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr); gap: 16px; align-items: start; }
+  #tank-canvas { display: block; width: 100%; max-width: 100%; min-width: 0; height: auto; aspect-ratio: 960 / 600; border-radius: 10px; border: 1px solid var(--line); background: #F5F4F8; }
+  .tank-stage > * { min-width: 0; }
+  .tank-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .tank-stats { display: flex; flex-direction: column; gap: 5px; }
+  .tank-row { display: grid; grid-template-columns: 9px minmax(0, 1fr) auto 34px; gap: 7px; align-items: center; font-size: 11.5px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: #15141F; }
+  .tank-row i { width: 8px; height: 8px; border-radius: 50%; }
+  .tank-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tank-row b { font-family: var(--font-mono); font-weight: 400; color: var(--ink); }
+  .tank-row em { font-style: normal; font-family: var(--font-mono); font-size: 9.5px; color: var(--accent); text-align: right; }
+  .tank-row.is-dead { opacity: 0.42; }
+  .tank-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .tank-controls select { padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line); background: #15141F; color: var(--ink); font-family: inherit; font-size: 12px; cursor: pointer; }
+  .tank-cfg { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .tank-cfg-row { display: grid; grid-template-columns: minmax(112px, 1fr) 88px minmax(120px, 1.15fr) minmax(100px, 0.95fr) minmax(132px, 1.3fr) 46px 52px; gap: 5px; align-items: center; }
+  .tank-cfg-name { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--ink); white-space: nowrap; overflow: hidden; }
+  .tank-cfg-name i { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+  .tank-cfg-name input { flex: 1 1 auto; min-width: 0; width: auto; }
+  .tank-cfg-row input, .tank-cfg-row select { min-width: 0; width: 100%; padding: 6px 7px; border: 1px solid var(--line); border-radius: 7px; background: #15141F; color: var(--ink); font-family: inherit; font-size: 11px; }
+  .tank-cfg-row input::placeholder { color: var(--ink-soft); opacity: 0.6; }
+  .tank-cfg-row button { padding: 6px 0; border: 1px solid var(--line); border-radius: 7px; background: #15141F; color: var(--accent); font-family: inherit; font-size: 11px; cursor: pointer; }
+  .tank-cfg-row button:hover { border-color: var(--accent); }
+  .tank-on { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--ink-soft); white-space: nowrap; }
+  .tank-on input { width: auto; }
+  .tank-privacy { margin: 0; font-size: 10.5px; line-height: 1.7; color: var(--ink-soft); }
+  .tank-privacy b { color: var(--ink); font-weight: 500; }
+  .tank-howto { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #15141F; display: flex; flex-direction: column; gap: 10px; }
+  .tank-howto .tn-title { font-size: 11px; }
+  .tank-howto-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 16px; align-items: start; }
+  .howto-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .howto-steps li { font-size: 11.5px; line-height: 1.7; color: var(--ink-soft); }
+  .howto-steps li b { font-family: var(--font-mono); font-weight: 400; color: var(--accent); margin-right: 7px; }
+  .howto-steps li strong, .tank-howto strong { color: var(--ink); font-weight: 500; }
+  .howto-keys { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-items: center; font-size: 11.5px; color: var(--ink-soft); }
+  .tank-howto kbd { display: inline-block; min-width: 22px; padding: 2px 6px; margin: 0 1px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: #1E1C2B; color: var(--ink); font-family: var(--font-mono); font-size: 10.5px; text-align: center; }
+  .tank-howto .howto-foot { margin: 0; padding-top: 9px; border-top: 1px solid var(--line); font-size: 11px; line-height: 1.75; color: var(--ink-soft); }
+  @media (max-width: 780px) { .tank-howto-grid { grid-template-columns: 1fr; gap: 10px; } }
+  .tank-log .ledger-row { padding: 2px 0; }
+  .tank-train { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(225px, 0.75fr); gap: 14px; align-items: start; border-top: 1px solid var(--line); padding-top: 14px; }
+  .tank-train .learn-panel { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .tank-train .ledger { margin-top: 0; }
+  .tank-train .tank-controls select { max-width: 176px; }
+  @media (max-width: 780px) { .tank-train { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) {
+    .tank-stage { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .tank-cfg-row { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px 6px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .tank-cfg-name { grid-column: 1 / -1; }
+    .tank-cfg-row select { grid-column: 1 / 3; }
+    .tank-cfg-row [data-f="base"] { grid-column: 3 / -1; }
+    .tank-cfg-row [data-f="model"] { grid-column: 1 / 4; }
+    .tank-cfg-row [data-f="key"] { grid-column: 4 / -1; }
+    .tank-cfg-row button { grid-column: 5 / 6; }
+    .tank-cfg-row .tank-on { grid-column: 6 / 7; }
+  }
 
   /* ---- GAME 03：会学的那一版 ---- */
   .game-card.wide { grid-column: 1 / -1; }
@@ -770,20 +809,12 @@
   .train-note .tn-foot code { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink); }
   .train-note .tn-foot strong { color: var(--ink); font-weight: 500; }
 
-  /* ---- GAME 04 / 05：训练迷你面板 ---- */
+  /* ---- GAME 02：训练迷你面板 ---- */
   .train-mini { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
-  #snake-chart, #pac-chart, #plane-chart { display: block; width: 100%; height: auto; border-radius: 8px; background: #12111B; border: 1px solid var(--line); }
+  #plane-chart, #tank-chart { display: block; width: 100%; height: auto; border-radius: 8px; background: #12111B; border: 1px solid var(--line); }
   .train-note.compact { margin-top: 14px; }
   .train-note.compact .why-grid { grid-template-columns: 1fr; gap: 8px; }
   .train-note.compact .why-item p { font-size: 11px; line-height: 1.65; }
-
-  @media (hover: none), (max-width: 640px) {
-    .dpad { display: grid; }          /* 触屏 / 窄屏才露出方向盘，鼠标环境用键盘 */
-  }
-  @media (max-width: 640px) {
-    #snake-canvas { width: 100%; max-width: 300px; height: auto; aspect-ratio: 1 / 1; margin: 0 auto; }
-    #pac-canvas { width: 100%; max-width: 330px; height: auto; margin: 0 auto; }
-  }
 
   @media (max-width: 1100px) {
     .game-grid { grid-template-columns: 1fr; }
@@ -934,7 +965,7 @@
       </div>
       <div class="board-head">
         <h2 id="map-title">一页五块，从认识我到亲手做实验。</h2>
-        <p class="board-intro">从「我是谁」到「我怎么学」，再到可以动手的 MLP 实验和五个 AI 小游戏。学习收获已并入 AI 工具箱，点标签或卡片可直接跳转。</p>
+        <p class="board-intro">从「我是谁」到「我怎么学」，再到可以动手的 MLP 实验和四个 AI 小游戏。学习收获已并入 AI 工具箱，点标签或卡片可直接跳转。</p>
       </div>
 
       <nav class="section-tabs" aria-label="板块快捷导航">
@@ -973,7 +1004,7 @@
         <a class="board-card" href="#games">
           <span class="board-index">MAP 05</span>
           <h3>AI 游戏实验室</h3>
-          <p>五个能直接玩的 Canvas 小游戏：俄罗斯方块用「搜索 + 手写评价函数」，打飞机用「候选评估 + 权重搜索」，后三个不给规则、只给奖励，权重全靠自己试错学出来。</p>
+          <p>四个能直接玩的 Canvas 小游戏：俄罗斯方块用「搜索 + 手写评价函数」，打飞机用「候选评估 + 权重搜索」，会学的那一版只给奖励、权重全靠自己试错学出来，坦克擂台则让不同大模型和可训练权重大脑同场对战。</p>
           <span class="board-go">开始试玩 →</span>
         </a>
       </div>
@@ -1509,8 +1540,8 @@
         <span class="mono" style="color: var(--accent);">05 / AI GAME LAB</span>
         <span class="rule"></span>
       </div>
-      <h2 id="games-title">五个小游戏：AI 是怎么「观察」「决策」和「学习」的</h2>
-      <p class="lede">参照《人工智能概论》第 33 章「AI 游戏」：智能体先<b>观察</b>局面，再在候选<b>动作</b>里挑一个，用<b>评价</b>判断好坏。前两个 AI 的评价规则是我手写的；后三个不写规则——只给一条奖励（消行 / 吃到果实 / 吃豆得分），让它们自己打、自己比、自己改。<b>前两个和最后两个都能一键切回手动</b>：同一套规则、同一张开局，你和它分开记分，直接比。（GAME 03 学完的权重会装到 GAME 01 的棋盘上，在那里和它对打。）</p>
+      <h2 id="games-title">四个小游戏：AI 是怎么「观察」「决策」和「学习」的</h2>
+      <p class="lede">参照《人工智能概论》第 33 章「AI 游戏」：智能体先<b>观察</b>局面，再在候选<b>动作</b>里挑一个，用<b>评价</b>判断好坏。前两个 AI 的评价规则是我手写的；GAME 03 不写规则——只给一条奖励（消行），让它自己打、自己比、自己改；GAME 04 的坦克擂台再往前一步，让不同大模型和可训练权重大脑在同一张地图上对战。<b>前两个都能一键切回手动</b>：同一套规则、同一张开局，你和它分开记分，直接比。（GAME 03 学完的权重会装到 GAME 01 的棋盘上，在那里和它对打。）</p>
 
       <div class="game-grid">
         <article class="game-card" id="tetris-card">
@@ -1728,113 +1759,99 @@
           <p class="side-note">纵轴是 200 块内消掉的行数，这一关的理论上限约 80 行；灰色虚线是手写权重在同一批方块上的成绩，用来量「学出来的东西到底值多少」。训练是本地真实跑出来的，不是预置曲线。</p>
         </article>
 
-        <article class="game-card" id="snake-card">
+        <article class="game-card wide" id="tank-card">
           <div class="game-head">
-            <span class="mono game-tag">GAME 04 · 群体搜索学评价 · 4 个特征</span>
-            <h3>AI 贪吃蛇</h3>
-            <p>蛇看不到全局，只感知四件事：离果实多远、走完这一步还剩多少空格、贴着几面墙、身子旁边有几节。这 4 个数的权重起初是「只认果实」（其余全是 0），所以它一头钻进死胡同。30 代、600 局之后，<b>「还剩多少空格」被它自己推到了第二位</b>（权重 0.65，仅次于「朝果实」）。想和它比一场，点下面的<b>「我来玩」</b>。</p>
+            <span class="mono game-tag">GAME 04 · 多模型对战 · BYOK</span>
+            <h3>AI 坦克擂台 · 让模型自己打一架</h3>
+            <p>一共六席：<b>最多 5 个 AI + 1 位真人</b>，可以同台竞技。席位名称、接口地址和模型名<b>全部由你自定义</b>，不再预置任何厂商或模型；填了<b>你自己的 API Key</b> 的 AI 才会去调模型，<b>费用全记在你自己的厂商账户，本站不中转、不计费</b>。没填 Key 的 AI 交给可训练的本地权重策略，照样能打。模型只做「左转 / 右转 / 前进 / 开炮」这种低频决策，物理、碰撞和命中判定全在本地跑，所以一次请求能管好几秒，不会卡也不会烧掉一大把 token。真人席位怎么操作写在下面的「真人玩家 · 怎么上场」里：点一下战场取得焦点，用方向键 / WASD 转向前进、空格开炮。</p>
           </div>
-          <div class="game-stage">
-            <canvas id="snake-canvas" width="312" height="312" tabindex="0" aria-label="贪吃蛇棋盘，可用方向键操作"></canvas>
-            <div class="game-side">
-              <div class="stat"><span>吃到果实</span><strong id="s-eaten">0</strong></div>
-              <div class="stat"><span>蛇身长度</span><strong id="s-len">3</strong></div>
-              <div class="stat"><span>移动步数</span><strong id="s-steps">0</strong></div>
-              <div class="stat"><span>我的最佳</span><strong id="s-mine">—</strong></div>
-              <div class="stat split"><span>训练进度</span><strong id="s-gen">0 / 30</strong></div>
-              <p class="side-note" id="s-note">还没训练：权重只认果实方向。</p>
+          <div class="tank-roster" id="tank-roster"></div>
+          <div class="tank-stage">
+            <canvas id="tank-canvas" width="960" height="600" tabindex="0" aria-label="AI 坦克对战场地，点一下后可用方向键与空格操控真人坦克"></canvas>
+            <div class="tank-side">
+              <div class="stat"><span>战况</span><strong id="tank-phase">待开赛</strong></div>
+              <div class="tank-stats" id="tank-stats"></div>
+              <p class="side-note" id="tank-note">当前 5 个 AI + 1 位真人同台。真人：先点一下战场，再用方向键 / WASD 与空格操控。</p>
             </div>
           </div>
-          <div class="dpad" id="snake-dpad">
-            <button type="button" data-dir="0" aria-label="向上">▲</button>
-            <button type="button" data-dir="3" aria-label="向左">◀</button>
-            <button type="button" data-dir="2" aria-label="向下">▼</button>
-            <button type="button" data-dir="1" aria-label="向右">▶</button>
+          <div class="tank-controls">
+            <button type="button" class="btn" id="tank-start">开始对战</button>
+            <button type="button" class="btn" id="tank-reset">重开一局</button>
+            <button type="button" class="btn" id="tank-clear">清空密钥</button>
+            <select id="tank-interval" aria-label="模型决策间隔">
+              <option value="1000">1 秒 / 决策</option>
+              <option value="2500" selected>2.5 秒 / 决策</option>
+              <option value="5000">5 秒 / 决策</option>
+            </select>
+            <span class="key-hint mono">每 5 发命中淘汰 · 单局上限 90 秒</span>
+            <span class="key-hint mono" id="tank-roles">当前：5 AI + 1 真人（最多 5 AI + 1 真人）</span>
+            <span class="key-hint mono">真人：点战场后 ←→ 转向 · ↑↓ 前进后退 · 空格开炮</span>
           </div>
-          <div class="train-mini">
-            <div class="learn-head">
-              <span class="mono">学习曲线 · 每代最佳 / 种群均值</span>
-              <span class="gen" id="s-curve-tag">未开始</span>
+          <div class="tank-howto">
+            <div class="tn-title">真人玩家 · 怎么上场（三步）</div>
+            <div class="tank-howto-grid">
+              <ol class="howto-steps">
+                <li><b>01</b><strong>认领一个席位。</strong>默认第 1 席就是「真人玩家」，不用改就能玩。想换人，在下方配置表把某个席位的「身份」选成「真人玩家」并勾上「参战」——全场最多 1 位真人、5 个 AI，超了系统会挡回去并说明原因。</li>
+                <li><b>02</b><strong>开赛，然后点一下战场。</strong>按「开始对战」，再<strong>用鼠标点一下坦克地图</strong>让画布拿到键盘焦点；没点之前按键不生效，这是为了不和站内其他游戏抢方向键。焦点回来后按下面的键就行。</li>
+                <li><b>03</b><strong>和 AI 同台开打。</strong>真人和 AI 共用同一张随机地图、同一套碰撞与命中判定：转向、走位、绕墙、卡门洞，把炮口对准对手开炮，撑到最后或先把别人打光就赢。</li>
+              </ol>
+              <div class="howto-keys">
+                <div><kbd>←</kbd> / <kbd>A</kbd></div><div>向左转向</div>
+                <div><kbd>→</kbd> / <kbd>D</kbd></div><div>向右转向</div>
+                <div><kbd>↑</kbd> / <kbd>W</kbd></div><div>沿炮口方向前进</div>
+                <div><kbd>↓</kbd> / <kbd>S</kbd></div><div>后退</div>
+                <div><kbd>空格</kbd></div><div>开炮（按住可连发）</div>
+              </div>
             </div>
-            <canvas id="snake-chart" width="640" height="200" aria-label="贪吃蛇学习曲线：横轴代数，纵轴每局吃到的果实数"></canvas>
+            <p class="howto-foot"><strong>几条要记住的：</strong>每辆坦克被命中 5 发淘汰，单局上限 90 秒；子弹会被墙挡住，绕墙和守门洞比硬冲管用；真人没有自动瞄准，炮口朝哪儿就往哪儿打，按住空格会按 0.8 秒冷却连续开炮；点到页面别处会失去焦点并自动松开所有按键，回来再点一下战场即可。真人席位不调用任何 API、也不受「用训练权重上场」影响，所以玩起来不花 token。</p>
           </div>
-          <div class="game-controls">
-            <button type="button" class="btn" id="s-train">开始训练</button>
-            <button type="button" class="btn is-on" id="s-ai">AI 接管：开</button>
-            <button type="button" class="btn" id="s-reset">重开</button>
-            <span class="key-hint mono">方向键 / WASD 转向 · 空格 重开</span>
+          <div class="ledger tank-log" id="tank-ledger">
+            <div class="ledger-title">战报 · 模型每一步的理由</div>
           </div>
-          <p class="mode-note">切到「我来玩」后，蛇会<b>等你按下第一个方向键</b>才起步（约每 0.13 秒一格），之后你只管在拐弯处改方向；撞墙或咬到自己这一局就结束，<b>果实数会和它的成绩并排记着</b>。手机直接点上面的方向键。</p>
-          <div class="ledger" id="s-ledger">
-            <div class="ledger-title">它此刻的账本</div>
-            <div class="ledger-row"><span>等待开局…</span><b>—</b></div>
+          <div class="tank-train">
+            <div class="learn-panel">
+              <div class="learn-head">
+                <span class="mono">学习曲线 · 每代最佳 / 种群均值</span>
+                <span class="gen" id="tk-curve-tag">未开始</span>
+              </div>
+              <canvas id="tank-chart" width="640" height="200" aria-label="坦克训练学习曲线：横轴代数，纵轴混战适应度"></canvas>
+              <div class="learn-legend">
+                <span><i style="background:#9B8CFF;"></i>每代最佳</span>
+                <span><i style="background:#5FC9DE;"></i>种群均值</span>
+                <span><i style="background:#8A87A0;"></i>手写权重 <b id="tk-base">—</b></span>
+              </div>
+              <div class="tank-controls">
+                <select id="tank-seat" aria-label="训练哪个席位"></select>
+                <button type="button" class="btn" id="tank-train">训练这个席位</button>
+                <button type="button" class="btn" id="tank-hand">恢复手写权重</button>
+                <label class="tank-on"><input type="checkbox" id="tank-usew">用训练权重上场（真人席不变）</label>
+              </div>
+              <div class="ledger tank-log" id="tank-train-ledger">
+                <div class="ledger-title">训练日志</div>
+                <div class="ledger-row"><span>选一个席位，点「训练这个席位」</span><b>—</b></div>
+              </div>
+            </div>
+            <div class="learn-panel">
+              <div class="lw-head"><span class="mono">权重 8 项 · 负号 = 回避</span><span class="mono" id="tk-wtag">手写值</span></div>
+              <div class="learn-weights" id="tank-weights"></div>
+            </div>
           </div>
+          <div class="tank-cfg" id="tank-config"></div>
+          <p class="tank-privacy"><b>关于自定义与 Key：</b>六个席位都给你留了「名称 / 身份 / 接口地址 / 模型名 / API Key」五格，名字和模型名想填什么就填什么，不预置任何厂商模板；身份可选「AI 大脑」或「真人玩家」，系统保证最多 5 个 AI、最多 1 位真人。Key 只存进你自己浏览器的 localStorage，请求从你的浏览器<b>直达你填的地址</b>，不经过本站服务器，关掉页面随时可用「清空密钥」删除。填错地址、模型名或 Key 会在战报里显示原因，那辆坦克自动退回本地权重策略，比赛不会中断。</p>
           <div class="train-note compact">
-            <div class="tn-title">训练思路 · 为什么不记 Q 表，而是学评价函数</div>
+            <div class="tn-title">训练思路 · 两个大脑：可训练的权重 + 会记教训的模型</div>
             <div class="why-grid">
-              <div class="why-item"><b>状态多到记不住</b><p>蛇身形状千变万化，给每个局面存一张动作表会爆炸。改成用 4 个连续特征描述「这一步好不好」，要学的只剩 4 个权重。</p></div>
-              <div class="why-item"><b>奖励只有一个：吃到果实</b><p>一局 400 步，得分就是果实数。没有「别撞墙」「别贴墙」这类规则，撞死自然 0 分，剩下的它自己权衡。</p></div>
-              <div class="why-item"><b>同代同种子，比策略不比运气</b><p>每代 10 组权重各打 2 局、共用随机种子，取前 3 名重算均值与方差，下一代围着赢家撒点。</p></div>
+              <div class="why-item"><b>本地大脑 = 8 个权重 + 1 个阈值</b><p>每帧列出 21 个候选动作（7 档转向 × 前进/停/后退），用 8 个特征打分：瞄准、预判、寻路朝向、寻路收益、贴近、避弹、别撞墙、残血贴脸，得分最高者执行；开火与否由「预判对齐度 ≥ 阈值」决定。寻路用的是 20px 网格上的 BFS 距离场；地图每局随机重新生成，连通性会在生成时校验。</p></div>
+              <div class="why-item"><b>训练：CEM 在模拟混战里学</b><p>训练某个席位时，把它放进 6 人混战（其他 5 席用当前权重），每代 10 组候选权重 × 5 个轮换开局，适应度 = 击毁 ×14 + 命中 ×3.2 − 被击中 ×2.4 + 存活 +6 + 获胜 +12。取前 3 名的均值与方差，下一代围着赢家撒点，跑 10 代；最后在 8 个没见过的开局上复核，赢了手写才装上去。全程本地模拟，不花一分 API 费。</p></div>
+              <div class="why-item"><b>模型那条路：经验本 = in-context 学习</b><p>填了 Key 的 AI 席位仍由大模型做低频决策（默认 2.5 秒一次），但每场结束会把它自己的战绩（开火 / 命中 / 击毁 / 被击中 / 是否存活）写进该席位的「经验本」，下一场直接拼进提示词。不改权重、不额外调用，下一次它带着上一场的教训来。</p></div>
             </div>
-            <p class="tn-foot">关键是第 2 个特征「走完这一步还能走到多少格」：只认果实的时候它吃到 20 个左右就卡死，学会给空间加权后能吃满 40 个——这一项的权重不是谁告诉它的。</p>
-          </div>
-        </article>
-
-        <article class="game-card" id="pac-card">
-          <div class="game-head">
-            <span class="mono game-tag">GAME 05 · 群体搜索学取舍 · 5 个特征</span>
-            <h3>AI 吃豆人</h3>
-            <p>它每天在纠结「想吃又怕死」：最近的豆在哪、幽灵隔多远、能量豆值不值得绕、路口宽不宽、会不会走进死胡同。手写基线只盯着最近那颗豆——遇到两颗等距的，就在中间<b>来回打转</b>，420 步只吃到 5 颗。训练补上的那几项，先把它从这个死循环里捞了出来。你也可以点<b>「我来玩」</b>下场，看看自己躲不躲得掉三只幽灵。</p>
-          </div>
-          <div class="game-stage">
-            <canvas id="pac-canvas" width="330" height="286" tabindex="0" aria-label="吃豆人迷宫，可用方向键操作"></canvas>
-            <div class="game-side">
-              <div class="stat"><span>得分</span><strong id="pc-score">0</strong></div>
-              <div class="stat"><span>剩豆</span><strong id="pc-left">0</strong></div>
-              <div class="stat"><span>被吃</span><strong id="pc-deaths">0</strong></div>
-              <div class="stat"><span>我的最佳</span><strong id="pc-mine">—</strong></div>
-              <div class="stat split"><span>训练进度</span><strong id="pc-gen">0 / 20</strong></div>
-              <p class="side-note" id="pc-note">还没训练：权重只认最近豆，不看幽灵。</p>
-            </div>
-          </div>
-          <div class="dpad" id="pac-dpad">
-            <button type="button" data-dir="0" aria-label="向上">▲</button>
-            <button type="button" data-dir="3" aria-label="向左">◀</button>
-            <button type="button" data-dir="2" aria-label="向下">▼</button>
-            <button type="button" data-dir="1" aria-label="向右">▶</button>
-          </div>
-          <div class="train-mini">
-            <div class="learn-head">
-              <span class="mono">学习曲线 · 每代最佳 / 种群均值</span>
-              <span class="gen" id="pc-curve-tag">未开始</span>
-            </div>
-            <canvas id="pac-chart" width="640" height="200" aria-label="吃豆人学习曲线：横轴代数，纵轴每局得分"></canvas>
-          </div>
-          <div class="game-controls">
-            <button type="button" class="btn" id="pc-train">开始训练</button>
-            <button type="button" class="btn is-on" id="pc-ai">AI 接管：开</button>
-            <button type="button" class="btn" id="pc-reset">重开</button>
-            <span class="key-hint mono">方向键 / WASD 转向 · 空格 重开</span>
-          </div>
-          <p class="mode-note">切到「我来玩」后按方向键起步，吃豆人会顺着你给的方向一直走，撞墙才停；三只幽灵照旧追你。吃到能量豆（<b>50 分</b>）后有 40 步「受惊期」：<b>幽灵会变蓝、转身乱跑</b>（最后 12 步闪白，说明快醒了），这时撞上去 +200、把它吃掉送回出生点。被抓就结束，<b>你的分数会和它的分数并排记着</b>。</p>
-          <div class="ledger" id="pc-ledger">
-            <div class="ledger-title">它此刻权衡的 5 项</div>
-            <div class="ledger-row"><span>等待开局…</span><b>—</b></div>
-          </div>
-          <div class="train-note compact">
-            <div class="tn-title">训练思路 · 为什么只能学取舍，不能靠搜索</div>
-            <div class="why-grid">
-              <div class="why-item"><b>搜索树太大</b><p>每步 4 个方向、每局两百多步，穷举是 4²⁰⁰ 量级——俄罗斯方块那种「穷举所有落点」在这里彻底失效，只能用一个评价函数近似好坏。</p></div>
-              <div class="why-item"><b>奖励就是分数</b><p>豆 10 分、能量豆 50 分、吃掉受惊的幽灵 200 分、被抓则本局结束。它不知道「危险」这个概念，只知道被杀就拿不到分。</p></div>
-              <div class="why-item"><b>特征统一写成「越大越好」</b><p>近豆、远离幽灵、能量豆、路口宽、不是死路——五项都取正号，权重越大学得越看重。这样更新时只需比大小，不用操心符号。</p></div>
-            </div>
-            <p class="tn-foot"><strong>一个诚实的发现：</strong>训练完这 5 个权重时，<code>w1</code>（幽灵威胁）只落到 <code>−0.09</code> 量级，几乎没在「躲」——分数却照样满分。原因在基线身上：它卡住不是因为被追死，而是两颗豆等距时左右摇摆。<b>多一项特征的全部价值，是让原本打平的局面对不再打平</b>。这也说明：评估一个特征，别只看它的名字，要看它有没有带来新的区分度。</p>
+            <p class="tn-foot"><strong>一个诚实的边界：</strong>两个大脑是分开的——权重训练只对本地策略生效，不消耗任何 API token；模型的「经验本」也只是上下文记忆，不会回写权重（那需要真正的微调）。想比谁强，勾选「用训练权重上场」让权重顶替 API 打，或者同一张图各跑一场看数据。<b>一个靠奖励里的统计，一个靠上下文里的记忆</b>，两条学习路线在这个擂台并排摆着。</p>
           </div>
         </article>
 
       </div>
 
-      <p class="games-note"><strong>关于「AI」的边界：</strong>GAME 01 不训练任何参数，它是「穷举 + 手写评价函数」（权重取自经典 Dellacherie 评估），聪明，但不会变聪明。GAME 02 则备了两套权重——手写那套是「候选打分 + 贪心」，另一套是搜索学出来的，<b>同样的特征、同样的物理，只换了 5 个数</b>。<strong>GAME 03 是真的在学习</strong>——它没有评价规则，只有奖励信号，靠 400 局试错把 8 个权重从随机数推到一组能用的值，学完可以直接接管 GAME 01 的棋盘。<strong>GAME 04、05 也真的在学</strong>——贪吃蛇用 CEM 学 4 个特征（离果实、剩余空间、离墙、离身）的权重，吃豆人学 5 个（近豆、避幽灵、能量豆、开阔、非死路）；奖励分别是「吃到果实」和「吃豆得分」，同样没有一条手写规则。<strong>但它们都不是深度强化学习</strong>：没有神经网络、没有梯度回传，只是在一个 8 维参数空间里做群体搜索；真正的 DQN / PPO 要拿整块棋盘当输入、靠百万级样本估 Q 值，那需要 WebGL 与更长的训练预算。第 33 章提醒过，评价一个游戏智能体要固定规则、写明交互预算、并和基线比较——所以这里把「手写权重」「学到的权重」「我自己玩」三份成绩分开记，条件完全一样。<strong>顺带一句方法论</strong>：同一个种子下让所有候选面对同一批方块（common random numbers），是让比较不被运气带偏的小技巧。</p>
+      <p class="games-note"><strong>关于「AI」的边界：</strong>GAME 01 不训练任何参数，它是「穷举 + 手写评价函数」（权重取自经典 Dellacherie 评估），聪明，但不会变聪明。GAME 02 则备了两套权重——手写那套是「候选打分 + 贪心」，另一套是搜索学出来的，<b>同样的特征、同样的物理，只换了 5 个数</b>。<strong>GAME 03 是真的在学习</strong>——它没有评价规则，只有奖励信号，靠 400 局试错把 8 个权重从随机数推到一组能用的值，学完可以直接接管 GAME 01 的棋盘。<strong>GAME 04 的坦克也一样</strong>——每个席位有一套 8 权重 + 开火阈值的本地大脑，用 CEM 在 6 人混战模拟里训练（对手是其他席位当前的权重），而填了 API Key 的席位走另一条路：模型做低频决策，战绩写进「经验本」拼进下一场提示词；地图每局随机生成，更考验寻路和临场判断。<strong>但它们都不是深度强化学习</strong>：没有神经网络、没有梯度回传，只是在一个 8 维参数空间里做群体搜索；真正的 DQN / PPO 要拿整块棋盘当输入、靠百万级样本估 Q 值，那需要 WebGL 与更长的训练预算。第 33 章提醒过，评价一个游戏智能体要固定规则、写明交互预算、并和基线比较——所以这里把「手写权重」「学到的权重」「我自己玩」三份成绩分开记，条件完全一样。<strong>顺带一句方法论</strong>：同一个种子下让所有候选面对同一批方块（common random numbers），是让比较不被运气带偏的小技巧。</p>
     </div>
   </section>
 </main>
@@ -4619,1236 +4636,1207 @@
 })();
 </script>
 <script>
-/* ==================== GAME 04 · AI 贪吃蛇（CEM 学 4 个特征权重） ==================== */
+/* ==================== GAME 04 · AI 坦克擂台（模型 BYOK + 可训练权重） ==================== */
 (function () {
-  var cv = document.getElementById('snake-canvas');
+  var cv = document.getElementById('tank-canvas');
   if (!cv) return;
   var ctx = cv.getContext('2d');
-  var chart = document.getElementById('snake-chart');
-  var N = 12, C = 26;
-  var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // 上 右 下 左
+  var W = cv.width, H = cv.height;
 
-  var elEaten = document.getElementById('s-eaten');
-  var elLen = document.getElementById('s-len');
-  var elSteps = document.getElementById('s-steps');
-  var elMine = document.getElementById('s-mine');
-  var elGen = document.getElementById('s-gen');
-  var elNote = document.getElementById('s-note');
-  var elLedger = document.getElementById('s-ledger');
-  var elTag = document.getElementById('s-curve-tag');
-  var btnTrain = document.getElementById('s-train');
-  var btnAI = document.getElementById('s-ai');
-  var btnReset = document.getElementById('s-reset');
-  var dpad = document.getElementById('snake-dpad');
-  var card = cv.closest('.game-card');
+  var TURN = 2.2, SPEED = 104, BSPD = 280, COOL = 0.8, HITR = 14, HP = 5, NOISE = 0.075, MATCH_LIMIT = 90;
 
-  var CAP = 400, POP = 10, ELITE = 3, GENS = 30, ROUNDS = 2;
-  var W = [1, 0, 0, 0];
-  var mean = W.slice(), sigma = [0.3, 0.55, 0.3, 0.3];
-  var archW = W.slice(), archFit = -1;
-  var hist = [], gen = 0, training = false;
+  /* ---- 真人玩家的键盘：只监听战场画布，避免和站内其他游戏抢按键 ---- */
+  var keys = {};
+  var HKEYS = ['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'w', 'a', 's', 'd', ' ', 'spacebar'];
+  function keyOf(e) { return String(e.key || '').toLowerCase(); }
+  cv.addEventListener('keydown', function (e) {
+    var k = keyOf(e); if (HKEYS.indexOf(k) < 0) return;
+    e.preventDefault(); keys[k] = true;
+  });
+  cv.addEventListener('keyup', function (e) {
+    var k = keyOf(e); if (HKEYS.indexOf(k) < 0) return;
+    e.preventDefault(); keys[k] = false;
+  });
+  cv.addEventListener('blur', function () { keys = {}; });
+  window.addEventListener('blur', function () { keys = {}; });
+  cv.addEventListener('pointerdown', function () { if (cv.focus) cv.focus(); });
 
-  var snake, dir, food, eaten, steps, dead, timer = null, aiOn = true, run = 0;
-  var myBest = 0, minePlayed = false, queuedDir = null, hover = false, armed = true;
+  // 六席全场：最多 5 个 AI + 1 位真人；名称、接口地址、模型名全部自定义
+  var SEATS = 6, MAX_AI = 5;
+  var COLORS = ['#E8A45C', '#A78BFA', '#B9BEC9', '#6FA8FF', '#55C2B0', '#8BD07A'];
+  var STORE = 'qrl.tank.byok.v2';
+  var WSTORE = 'qrl.tank.w.v1';
+  var MSTORE = 'qrl.tank.mem.v1';
+  // 地图每局重新生成：先放边框，内部由 genMap() 用递归分割随机砌墙
+  var SPAWN = [];
+  var WALLS = [];
+  var MAP_COLS = 7, MAP_ROWS = 5, EDGE = 14, WALL_T = 16, mapNo = 0;
 
-  function rndSeed(seed) {
-    var x = seed | 0 || 1;
-    return function () { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return ((x >>> 0) % 100000) / 100000; };
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function angDiff(a, b) { var d = (a - b) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; }
+  function segHit(px, py, x, y, cx, cy, r) {
+    var dx = x - px, dy = y - py, l2 = dx * dx + dy * dy;
+    var tt = l2 ? clamp(((cx - px) * dx + (cy - py) * dy) / l2, 0, 1) : 0;
+    var ddx = cx - (px + dx * tt), ddy = cy - (py + dy * tt);
+    return ddx * ddx + ddy * ddy < r * r;
   }
-  function gauss() {
-    var u = 0, v = 0;
-    while (!u) u = Math.random();
-    while (!v) v = Math.random();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-  }
-  function spawn(sn, rnd) {
-    for (var t = 0; t < 600; t++) {
-      var x = Math.floor(rnd() * N), y = Math.floor(rnd() * N), hit = false;
-      for (var i = 0; i < sn.length; i++) if (sn[i].x === x && sn[i].y === y) { hit = true; break; }
-      if (!hit) return { x: x, y: y };
+  function blockedAt(x, y, self, tanks) {
+    if (hitWall(x, y, 11)) return true;
+    for (var i = 0; i < tanks.length; i++) {
+      var o = tanks[i];
+      if (o === self || !o.alive) continue;
+      if (Math.hypot(o.x - x, o.y - y) < 17) return true;
     }
-    return { x: 0, y: 0 };
-  }
-  function occIn(sn, x, y) {
-    for (var i = 0; i < sn.length; i++) if (sn[i].x === x && sn[i].y === y) return true;
     return false;
   }
-  function openCount(sn, sx, sy) {
-    var seen = {}, q = [[sx, sy]], c = 0;
-    seen[sy * N + sx] = 1;
-    for (var i = 0; i < q.length; i++) {
-      var cx = q[i][0], cy = q[i][1];
-      c++;
-      for (var k = 0; k < 4; k++) {
-        var nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
-        if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
-        var id = ny * N + nx;
-        if (seen[id] || occIn(sn, nx, ny)) continue;
-        seen[id] = 1; q.push([nx, ny]);
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function gauss() { var u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+  function hitWalls(list, x, y, r) {
+    for (var i = 0; i < list.length; i++) {
+      var w = list[i];
+      if (x + r > w.x && x - r < w.x + w.w && y + r > w.y && y - r < w.y + w.h) return true;
+    }
+    return false;
+  }
+  function hitWall(x, y, r) { return hitWalls(WALLS, x, y, r); }
+  function los(x1, y1, x2, y2) {
+    var d = Math.hypot(x2 - x1, y2 - y1), n = Math.ceil(d / 8);
+    for (var i = 1; i < n; i++) {
+      var x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n;
+      if (hitWall(x, y, 2)) return false;
+    }
+    return true;
+  }
+
+  /* ---- 寻路：20px 网格上的 BFS 距离场（训练和实时共用同一张网格） ---- */
+  var GC = 20, GCOLS = Math.ceil(W / GC), GROWS = Math.ceil(H / GC);
+  var BLOCK = new Uint8Array(GCOLS * GROWS);
+  function rebuildGrid() {
+    for (var gy = 0; gy < GROWS; gy++) for (var gx = 0; gx < GCOLS; gx++)
+      BLOCK[gy * GCOLS + gx] = hitWall((gx + 0.5) * GC, (gy + 0.5) * GC, 13) ? 1 : 0;
+  }
+  var DIST = new Int16Array(GCOLS * GROWS);
+  var QUEUE = new Int16Array(GCOLS * GROWS);
+  function bfsFrom(tx, ty) {
+    DIST.fill(9999);
+    var sx = clamp(Math.floor(tx / GC), 0, GCOLS - 1), sy = clamp(Math.floor(ty / GC), 0, GROWS - 1);
+    var si = sy * GCOLS + sx, r, dy, dx, nx, ny, found;
+    if (BLOCK[si]) {
+      found = -1;
+      for (r = 1; r <= 4 && found < 0; r++) for (dy = -r; dy <= r && found < 0; dy++) for (dx = -r; dx <= r && found < 0; dx++) {
+        nx = sx + dx; ny = sy + dy;
+        if (nx >= 0 && ny >= 0 && nx < GCOLS && ny < GROWS && !BLOCK[ny * GCOLS + nx]) found = ny * GCOLS + nx;
       }
+      if (found < 0) return; si = found;
     }
-    return c;
+    DIST[si] = 0; var head = 0, tail = 0; QUEUE[tail++] = si;
+    while (head < tail) {
+      var cur = QUEUE[head++], cx = cur % GCOLS, cy = (cur / GCOLS) | 0, cd = DIST[cur], n;
+      if (cx > 0) { n = cur - 1; if (!BLOCK[n] && DIST[n] > cd + 1) { DIST[n] = cd + 1; QUEUE[tail++] = n; } }
+      if (cx < GCOLS - 1) { n = cur + 1; if (!BLOCK[n] && DIST[n] > cd + 1) { DIST[n] = cd + 1; QUEUE[tail++] = n; } }
+      if (cy > 0) { n = cur - GCOLS; if (!BLOCK[n] && DIST[n] > cd + 1) { DIST[n] = cd + 1; QUEUE[tail++] = n; } }
+      if (cy < GROWS - 1) { n = cur + GCOLS; if (!BLOCK[n] && DIST[n] > cd + 1) { DIST[n] = cd + 1; QUEUE[tail++] = n; } }
+    }
   }
-  function choose(sn, dr, fd, wt) {
-    var head = sn[0], bestA = -1, bestS = -1e9, bestF = null, rows = [];
-    for (var a = 0; a < 3; a++) {
-      var di = a === 0 ? 0 : (a === 1 ? 1 : -1);
-      var d = DIRS[(dr + di + 4) % 4];
-      var nx = head.x + d[0], ny = head.y + d[1];
-      if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
-      if (occIn(sn, nx, ny)) continue;
-      var man = Math.abs(nx - fd.x) + Math.abs(ny - fd.y);
-      var space = openCount(sn, nx, ny) / (N * N);
-      var walls = 0, near = 0;
-      for (var k = 0; k < 4; k++) {
-        var ax = nx + DIRS[k][0], ay = ny + DIRS[k][1];
-        if (ax < 0 || ay < 0 || ax >= N || ay >= N) walls++;
-        else if (occIn(sn, ax, ay)) near++;
+  function distAt(x, y) {
+    var gx = clamp(Math.floor(x / GC), 0, GCOLS - 1), gy = clamp(Math.floor(y / GC), 0, GROWS - 1);
+    return DIST[gy * GCOLS + gx];
+  }
+  function gradDir(x, y) {
+    var gx = clamp(Math.floor(x / GC), 0, GCOLS - 1), gy = clamp(Math.floor(y / GC), 0, GROWS - 1);
+    var best = null, bd = 9999, dx, dy, nx, ny, dd;
+    for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      nx = gx + dx; ny = gy + dy;
+      if (nx < 0 || ny < 0 || nx >= GCOLS || ny >= GROWS) continue;
+      if (BLOCK[ny * GCOLS + nx]) continue;
+      dd = DIST[ny * GCOLS + nx] + (dx && dy ? 0.4 : 0);
+      if (dd < bd) { bd = dd; best = { x: (nx + 0.5) * GC, y: (ny + 0.5) * GC }; }
+    }
+    return best ? Math.atan2(best.y - y, best.x - x) : null;
+  }
+
+  /* ---- 随机地图：递归分割砌墙（每局不同），生成后校验 6 个出生点在寻路网格上互通 ---- */
+  function genMap() {
+    var cw = (W - 2 * EDGE) / MAP_COLS, ch = (H - 2 * EDGE) / MAP_ROWS;
+    var mkSpawns = function () {
+      var cells = [[0, 0], [MAP_COLS - 1, 0], [0, MAP_ROWS - 1], [MAP_COLS - 1, MAP_ROWS - 1], [3, 0], [3, MAP_ROWS - 1]];
+      return cells.map(function (c) {
+        var x = EDGE + (c[0] + 0.5) * cw, y = EDGE + (c[1] + 0.5) * ch;
+        return { x: x, y: y, a: Math.atan2(H / 2 - y, W / 2 - x) };
+      });
+    };
+    var spawns = mkSpawns();
+    for (var attempt = 0; attempt < 120; attempt++) {
+      var walls = [
+        { x: 0, y: 0, w: W, h: EDGE }, { x: 0, y: H - EDGE, w: W, h: EDGE },
+        { x: 0, y: 0, w: EDGE, h: H }, { x: W - EDGE, y: 0, w: EDGE, h: H }
+      ];
+      var add = function (x, y, w, h) { if (w > 1.5 && h > 1.5) walls.push({ x: x, y: y, w: w, h: h }); };
+      var divide = function (c0, r0, c1, r1, lvl, lastVert) {
+        var nc = c1 - c0, nr = r1 - r0;
+        if (lvl <= 0 || (nc < 2 && nr < 2)) return;
+        // 偶尔提前收手，让每张图的墙体疏密不一样
+        if (lvl <= 2 && Math.random() < 0.10) return;
+        var vert;
+        if (nc < 2) vert = false;
+        else if (nr < 2) vert = true;
+        else if (lastVert === true) vert = Math.random() < 0.28;   // 上一刀竖切 → 这一刀多半横切
+        else if (lastVert === false) vert = Math.random() < 0.72;
+        else vert = Math.random() < 0.55;
+        if (vert) {
+          var k = c0 + 1 + Math.floor((Math.random() + Math.random()) / 2 * (nc - 1));
+          var x = EDGE + k * cw - WALL_T / 2;
+          var y0 = EDGE + r0 * ch, y1 = EDGE + r1 * ch, span = y1 - y0;
+          var gap = Math.max(58, Math.min(92, span * 0.56));
+          var gy = y0 + 18 + Math.random() * Math.max(1, span - 36 - gap);
+          add(x, y0, WALL_T, gy - y0);
+          add(x, gy + gap, WALL_T, y1 - (gy + gap));
+          divide(c0, r0, k, r1, lvl - 1, true);
+          divide(k, r0, c1, r1, lvl - 1, true);
+        } else {
+          var kr = r0 + 1 + Math.floor((Math.random() + Math.random()) / 2 * (nr - 1));
+          var yy = EDGE + kr * ch - WALL_T / 2;
+          var x0 = EDGE + c0 * cw, x1 = EDGE + c1 * cw, span2 = x1 - x0;
+          var gap2 = Math.max(58, Math.min(92, span2 * 0.56));
+          var gx = x0 + 18 + Math.random() * Math.max(1, span2 - 36 - gap2);
+          add(x0, yy, gx - x0, WALL_T);
+          add(gx + gap2, yy, x1 - (gx + gap2), WALL_T);
+          divide(c0, r0, c1, kr, lvl - 1, false);
+          divide(c0, kr, c1, r1, lvl - 1, false);
+        }
+      };
+      divide(0, 0, MAP_COLS, MAP_ROWS, 5, null);
+
+      // 出生点周围不能压墙
+      var ok = true, i;
+      for (i = 0; i < spawns.length; i++) if (hitWalls(walls, spawns[i].x, spawns[i].y, 22)) { ok = false; break; }
+      if (!ok) continue;
+
+      // 连通性校验：20px 寻路网格上从 0 号出生点 BFS，6 个出生点都要走到
+      var blk = new Uint8Array(GCOLS * GROWS), gx2, gy2;
+      for (gy2 = 0; gy2 < GROWS; gy2++) for (gx2 = 0; gx2 < GCOLS; gx2++)
+        if (hitWalls(walls, (gx2 + 0.5) * GC, (gy2 + 0.5) * GC, 13)) blk[gy2 * GCOLS + gx2] = 1;
+      var cellOf = function (p) {
+        var sx = clamp(Math.floor(p.x / GC), 0, GCOLS - 1), sy = clamp(Math.floor(p.y / GC), 0, GROWS - 1);
+        var si = sy * GCOLS + sx;
+        if (!blk[si]) return si;
+        for (var r = 1; r <= 3; r++) for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
+          var nx = sx + dx, ny = sy + dy;
+          if (nx >= 0 && ny >= 0 && nx < GCOLS && ny < GROWS && !blk[ny * GCOLS + nx]) return ny * GCOLS + nx;
+        }
+        return -1;
+      };
+      var s0 = cellOf(spawns[0]);
+      if (s0 < 0) continue;
+      var mark = new Uint8Array(GCOLS * GROWS), q = [s0], head = 0;
+      mark[s0] = 1;
+      while (head < q.length) {
+        var cur = q[head++], cx = cur % GCOLS, cy = (cur / GCOLS) | 0, n;
+        if (cx > 0) { n = cur - 1; if (!blk[n] && !mark[n]) { mark[n] = 1; q.push(n); } }
+        if (cx < GCOLS - 1) { n = cur + 1; if (!blk[n] && !mark[n]) { mark[n] = 1; q.push(n); } }
+        if (cy > 0) { n = cur - GCOLS; if (!blk[n] && !mark[n]) { mark[n] = 1; q.push(n); } }
+        if (cy < GROWS - 1) { n = cur + GCOLS; if (!blk[n] && !mark[n]) { mark[n] = 1; q.push(n); } }
       }
-      var f = [-man / N, space, -walls / 4, -near / 4];
-      var sc = wt[0] * f[0] + wt[1] * f[1] + wt[2] * f[2] + wt[3] * f[3];
-      rows.push({ a: a, d: man, f: f, sc: sc });
-      if (sc > bestS) { bestS = sc; bestA = a; bestF = f; }
-    }
-    return { a: bestA, rows: rows, f: bestF };
-  }
-  function simulate(wt, seed, cap) {
-    var rnd = rndSeed(seed);
-    var sn = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }], dr = 1, eat = 0, st = 0;
-    var fd = spawn(sn, rnd);
-    while (st < cap) {
-      st++;
-      var c = choose(sn, dr, fd, wt);
-      if (c.a < 0) break;
-      var di = c.a === 0 ? 0 : (c.a === 1 ? 1 : -1);
-      dr = (dr + di + 4) % 4;
-      var d = DIRS[dr];
-      var nh = { x: sn[0].x + d[0], y: sn[0].y + d[1] };
-      var willEat = (nh.x === fd.x && nh.y === fd.y);
-      sn.unshift(nh);
-      if (willEat) { eat++; fd = spawn(sn, rnd); } else sn.pop();
-    }
-    return eat;
-  }
+      for (i = 1; i < spawns.length; i++) {
+        var sj = cellOf(spawns[i]);
+        if (sj < 0 || !mark[sj]) { ok = false; break; }
+      }
+      if (!ok) continue;
 
-  function roundRect(g, x, y, w2, h2, r) {
-    g.beginPath();
-    g.moveTo(x + r, y);
-    g.arcTo(x + w2, y, x + w2, y + h2, r);
-    g.arcTo(x + w2, y + h2, x, y + h2, r);
-    g.arcTo(x, y + h2, x, y, r);
-    g.arcTo(x, y, x + w2, y, r);
-    g.closePath();
-  }
-
-  function draw() {
-    ctx.fillStyle = '#12111B';
-    ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.strokeStyle = 'rgba(255,255,255,0.045)';
-    ctx.lineWidth = 1;
-    for (var i = 1; i < N; i++) {
-      ctx.beginPath(); ctx.moveTo(i * C + 0.5, 0); ctx.lineTo(i * C + 0.5, N * C); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, i * C + 0.5); ctx.lineTo(N * C, i * C + 0.5); ctx.stroke();
-    }
-    // 果实
-    ctx.fillStyle = '#FF8A7A';
-    ctx.beginPath();
-    ctx.arc(food.x * C + C / 2, food.y * C + C / 2, C * 0.3, 0, Math.PI * 2);
-    ctx.fill();
-    // 蛇
-    for (var s = snake.length - 1; s >= 0; s--) {
-      var seg = snake[s];
-      ctx.fillStyle = s === 0 ? '#9B8CFF' : 'rgba(155,140,255,' + (0.32 + 0.4 * (1 - s / Math.max(6, snake.length))) + ')';
-      roundRect(ctx, seg.x * C + 2, seg.y * C + 2, C - 4, C - 4, 5);
-      ctx.fill();
-    }
-  }
-
-  function hud() {
-    if (elEaten) elEaten.textContent = eaten;
-    if (elLen) elLen.textContent = snake.length;
-    if (elSteps) elSteps.textContent = steps;
-    if (elMine) elMine.textContent = minePlayed ? myBest + ' 颗' : '—';
-    if (elGen) elGen.textContent = gen + ' / ' + GENS;
-  }
-  function clearLedger() {
-    if (elLedger) elLedger.innerHTML = '<div class="ledger-title">它此刻的账本</div><div class="ledger-row"><span>等待开局…</span><b>—</b></div>';
-  }
-  function nf(v, d) { return (v >= 0 ? '+' : '') + v.toFixed(d); }
-  function ledger(c) {
-    if (!elLedger || !c.rows.length) return;
-    var names = ['朝果实', '剩空间', '离墙', '离身'];
-    var html = '<div class="ledger-title">它此刻的账本 · 选第 ' + (c.a + 1) + ' 个动作</div>';
-    for (var i = 0; i < names.length; i++) {
-      html += '<div class="ledger-row"><span>' + names[i] + ' × ' + nf(W[i], 2) + '</span><b>' + nf(W[i] * c.f[i], 2) + '</b></div>';
-    }
-    html += '<div class="ledger-total"><span>3 个方向里的最高分</span><b>' + nf(c.rows.reduce(function (m, r) { return Math.max(m, r.sc); }, -1e9), 2) + '</b></div>';
-    elLedger.innerHTML = html;
-  }
-
-  /* 沿当前方向走一格；撞墙或咬到自己即判死 */
-  function advance() {
-    var d = DIRS[dir];
-    var nh = { x: snake[0].x + d[0], y: snake[0].y + d[1] };
-    if (nh.x < 0 || nh.y < 0 || nh.x >= N || nh.y >= N || occIn(snake, nh.x, nh.y)) { dead = true; return; }
-    var willEat = (nh.x === food.x && nh.y === food.y);
-    snake.unshift(nh);
-    if (willEat) { eaten++; food = spawn(snake, Math.random); } else snake.pop();
-    steps++;
-  }
-  function stepOnce(a) {                     // a：0 直行 / 1 右转 / 2 左转（相对动作）
-    var di = a === 0 ? 0 : (a === 1 ? 1 : -1);
-    dir = (dir + di + 4) % 4;
-    advance();
-  }
-
-  function stopLoop() {                     // 换人 / 重开时掐断场上所有计时链
-    run++;
-    if (timer) { clearTimeout(timer); timer = null; }
-  }
-  function loop() {
-    timer = null;
-    if (dead || !aiOn) return;
-    var me = run;
-    var c = choose(snake, dir, food, W);
-    if (c.a < 0) { dead = true; draw(); hud(); overText(); autoRestart(); return; }
-    ledger(c);
-    stepOnce(c.a);
-    draw(); hud();
-    if (dead) { overText(); autoRestart(); return; }
-    if (me !== run) return;
-    timer = window.setTimeout(loop, 92);
-  }
-  function startLoop() {
-    if (timer || dead || !aiOn) return;
-    loop();
-  }
-  function autoRestart() {                   // AI 死后停两秒，自己再来一局，像演示循环
-    window.setTimeout(function () { if (aiOn && dead) reset(); }, 2200);
-  }
-
-  /* ---- 我来玩：蛇自己往前爬，人在拐弯处改方向 ---- */
-  function readyText() {
-    ctx.fillStyle = 'rgba(18,17,27,0.74)';
-    ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#E8E6F0';
-    ctx.font = '600 15px system-ui, -apple-system, "Segoe UI", sans-serif';
-    ctx.fillText('按方向键开始', cv.width / 2, cv.height / 2 - 14);
-    ctx.fillStyle = 'rgba(232,230,240,0.55)';
-    ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
-    ctx.fillText('它在等你先动 · 空格重开', cv.width / 2, cv.height / 2 + 14);
-  }
-  function overText() {
-    ctx.fillStyle = 'rgba(18,17,27,0.84)';
-    ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#E8E6F0';
-    ctx.font = '600 15px system-ui, -apple-system, "Segoe UI", sans-serif';
-    ctx.fillText(aiOn ? '它撞死了' : '这一局结束了', cv.width / 2, cv.height / 2 - 26);
-    ctx.fillStyle = '#9B8CFF';
-    ctx.font = '500 22px "SFMono-Regular", Consolas, monospace';
-    ctx.fillText(eaten + ' 颗 · ' + steps + ' 步', cv.width / 2, cv.height / 2 + 4);
-    ctx.fillStyle = 'rgba(232,230,240,0.6)';
-    ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
-    ctx.fillText(aiOn ? '马上自动重开 · 点「我来玩」可以自己下场' : '空格或点一下棋盘，再来一局', cv.width / 2, cv.height / 2 + 36);
-  }
-  function ledgerMine() {
-    if (!elLedger) return;
-    var head = snake[0];
-    var man = Math.abs(head.x - food.x) + Math.abs(head.y - food.y);
-    var space = openCount(snake, head.x, head.y) / (N * N);
-    var walls = 0, near = 0;
-    for (var k = 0; k < 4; k++) {
-      var ax = head.x + DIRS[k][0], ay = head.y + DIRS[k][1];
-      if (ax < 0 || ay < 0 || ax >= N || ay >= N) walls++;
-      else if (occIn(snake, ax, ay)) near++;
-    }
-    var rows = [
-      ['朝果实（越近越大）', -man / N],
-      ['剩空间（还能走多少格）', space],
-      ['离墙', -walls / 4],
-      ['离身（别贴着自己）', -near / 4]
-    ];
-    var html = '<div class="ledger-title">你在玩 · 蛇头这一格的四项特征</div>';
-    for (var i = 0; i < rows.length; i++) {
-      html += '<div class="ledger-row"><span>' + rows[i][0] + '</span><b>' + nf(rows[i][1], 2) + '</b></div>';
-    }
-    html += '<div class="ledger-total"><span>距果实</span><b>' + man + ' 格</b></div>';
-    elLedger.innerHTML = html;
-  }
-  function manualLoop() {
-    timer = null;
-    if (dead || aiOn || !armed) return;
-    var me = run;
-    if (queuedDir !== null && (queuedDir - dir + 4) % 4 !== 2) dir = queuedDir;
-    queuedDir = null;
-    advance();
-    draw(); hud(); ledgerMine();
-    if (dead) {
-      myBest = Math.max(myBest, eaten); minePlayed = true;
-      hud(); overText();
+      WALLS = walls; SPAWN = spawns; mapNo++;
+      rebuildGrid();
       return;
     }
-    if (me === run) timer = window.setTimeout(manualLoop, 132);
-  }
-  function startManual() {
-    if (timer) return;
-    if (dead || aiOn || !armed) return;
-    manualLoop();
-  }
-  function turnTo(k) {
-    if (dead) reset();
-    if (aiOn || dead) return;
-    if ((k - dir + 4) % 4 === 2) return;         // 180° 掉头（那是自己的身体）不允许
-    queuedDir = k;
-    armed = true;
-    if (!timer) startManual();
-  }
-  function setAI(on) {
-    aiOn = !!on;
-    if (btnAI) {
-      btnAI.textContent = aiOn ? 'AI 接管：开' : '我来玩';
-      btnAI.classList.toggle('is-on', aiOn);
-    }
-    reset();                        // 换人就从同一个开局重打一局，成绩才可比
+    // 兜底：空场（正常随机不会走到这里）
+    WALLS = [
+      { x: 0, y: 0, w: W, h: EDGE }, { x: 0, y: H - EDGE, w: W, h: EDGE },
+      { x: 0, y: 0, w: EDGE, h: H }, { x: W - EDGE, y: 0, w: EDGE, h: H }
+    ];
+    SPAWN = spawns; mapNo++;
+    rebuildGrid();
   }
 
-  function reset() {
-    stopLoop();
-    snake = [{ x: 6, y: 6 }, { x: 5, y: 6 }, { x: 4, y: 6 }];
-    dir = 1; eaten = 0; steps = 0; dead = false; queuedDir = null;
-    food = spawn(snake, Math.random);
-    draw(); hud(); clearLedger();
-    if (aiOn) { armed = true; startLoop(); }
-    else { armed = false; ledgerMine(); readyText(); }
+  /* ---- 可训练的策略：8 个特征权重 + 1 个开火阈值 ---- */
+  var FNAMES = ['瞄准', '预判', '寻路朝向', '寻路收益', '贴近', '避弹', '别撞墙', '残血贴脸'];
+  var HAND = [1.1, 1.2, 0.9, 1.2, 0.15, -1.8, -0.9, -0.3, 0.994];
+  var CANDS = [];
+  (function () { var S = [-1, -0.4, -0.15, 0, 0.15, 0.4, 1], M = [-1, 0, 1]; for (var i = 0; i < S.length; i++) for (var j = 0; j < M.length; j++) CANDS.push([S[i], M[j]]); })();
+  var TH = 0.2;
+
+  /* 一次决策：拿最近敌人当目标，21 个候选动作（转向 × 前进）各算一遍特征加权分 */
+  function act(t, others, bl, w) {
+    var e = null, bd = 1e9, i, d, o;
+    for (i = 0; i < others.length; i++) {
+      o = others[i];
+      if (o === t || !o.alive) continue;
+      d = Math.hypot(o.x - t.x, o.y - t.y);
+      if (d < bd) { bd = d; e = o; }
+    }
+    if (!e) return { s: 0, m: 0, fire: false };
+    t.target = e;
+    bfsFrom(e.x, e.y);
+    var evx = e.vx || 0, evy = e.vy || 0;
+    var pd0 = Math.min(44, distAt(t.x, t.y));
+    var gd = gradDir(t.x, t.y);
+    var visNow = los(t.x, t.y, e.x, e.y);
+    var best = null, bs = -1e9, c;
+    for (c = 0; c < CANDS.length; c++) {
+      var s = CANDS[c][0], m = CANDS[c][1];
+      var a2 = t.a + s * TURN * TH;
+      var px = t.x, py = t.y, blocked = 0;
+      if (m !== 0) {
+        var nx = t.x + Math.cos(a2) * SPEED * m * TH, ny = t.y + Math.sin(a2) * SPEED * m * TH;
+        if (!blockedAt(nx, ny, t, others)) { px = nx; py = ny; } else blocked = 1;
+      }
+      var dx = e.x - px, dy = e.y - py, dd = Math.hypot(dx, dy);
+      var aim = visNow ? Math.cos(angDiff(Math.atan2(dy, dx), a2)) : 0;
+      var tFly = Math.min(0.7, Math.max(0, dd / BSPD - 0.1));
+      var lead = visNow ? Math.cos(angDiff(Math.atan2(e.y + evy * tFly - py, e.x + evx * tFly - px), a2)) : 0;
+      var pathHeading = gd == null ? 0 : Math.cos(angDiff(gd, a2));
+      var pd = Math.min(44, distAt(px, py));
+      var pathGain = pd0 - pd;
+      var near = clamp(1 - dd / 600, 0, 1);
+      var threat = 0;
+      for (var j = 0; j < bl.length; j++) {
+        var b = bl[j];
+        if (b.owner === t.i) continue;
+        var sp2 = b.vx * b.vx + b.vy * b.vy;
+        var tau = clamp(((px - b.x) * b.vx + (py - b.y) * b.vy) / sp2, 0, 0.8);
+        var dmin = Math.hypot(px - (b.x + b.vx * tau), py - (b.y + b.vy * tau));
+        var dg = clamp(1 - dmin / 66, 0, 1);
+        if (dg > threat) threat = dg;
+      }
+      var hurtNear = (1 - t.hp / HP) * (1 - dd / 600);
+      var sc = w[0] * aim + w[1] * lead + w[2] * pathHeading + w[3] * pathGain +
+        w[4] * near + w[5] * threat + w[6] * blocked + w[7] * hurtNear;
+      if (sc > bs) { bs = sc; best = { s: s, m: m, px: px, py: py, d: dd, lead: lead, vis: visNow }; }
+    }
+    var fire = best.vis && best.lead >= w[8] && best.d < 520;
+    return { s: best.s, m: best.m, fire: fire };
   }
 
-  /* ---- 学习曲线 ---- */
-  function chartFrame() {
-    var cssW = chart.clientWidth || 560;
-    var cssH = Math.round(Math.max(130, Math.min(210, cssW * 0.3)));
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
-    chart.width = Math.round(cssW * dpr);
-    chart.height = Math.round(cssH * dpr);
-    chart.style.height = cssH + 'px';
-    var g = chart.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return { g: g, w: cssW, h: cssH };
+  var cfgs = (function () {
+    var d = [];
+    for (var i = 0; i < SEATS; i++) {
+      d.push({ name: '', color: COLORS[i], role: i === 0 ? 'human' : 'ai', base: '', model: '', key: '', on: true });
+    }
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || 'null');
+      if (s && s.length === d.length) {
+        s.forEach(function (v, i) {
+          d[i] = {
+            name: String(v.name || '').slice(0, 18), color: COLORS[i],
+            role: v.role === 'human' ? 'human' : 'ai',
+            base: v.base || '', model: v.model || '', key: v.key || '',
+            on: v.on !== false
+          };
+        });
+      }
+    } catch (e) { /* ignore broken storage */ }
+    return d;
+  })();
+  function dispName(i) { return (cfgs[i] && cfgs[i].name || '').trim() || ('席位 ' + (i + 1)); }
+  function aiCount() { return cfgs.filter(function (c) { return c.on && c.role === 'ai'; }).length; }
+  function humanCount() { return cfgs.filter(function (c) { return c.on && c.role === 'human'; }).length; }
+  function normalizeRoles(focus) {
+    // 至多一位真人：选中的席位优先
+    cfgs.forEach(function (c, i) { if (i !== focus && c.role === 'human') c.role = 'ai'; });
+    // 至多 MAX_AI 个 AI，超出的自动设为不参战
+    while (aiCount() > MAX_AI) {
+      var drop = -1;
+      for (var i = SEATS - 1; i >= 0; i--) if (i !== focus && cfgs[i].on && cfgs[i].role === 'ai') { drop = i; break; }
+      if (drop < 0) break;
+      cfgs[drop].on = false;
+    }
   }
-  function drawChart() {
-    if (!chart) return;
-    var f = chartFrame(), g = f.g, Wp = f.w, Hp = f.h;
-    g.fillStyle = '#12111B'; g.fillRect(0, 0, Wp, Hp);
-    var padL = 30, padR = 10, padT = 12, padB = 18;
-    var maxY = 12;
-    for (var i = 0; i < hist.length; i++) maxY = Math.max(maxY, hist[i].best, hist[i].avg);
-    var steps1 = [5, 10, 20, 25, 50, 100];
-    maxY = 100;
-    for (var si = 0; si < steps1.length; si++) { if (steps1[si] * 4 >= maxY) { maxY = steps1[si] * 4; break; } }
-    var peak = 12;
-    for (var i3 = 0; i3 < hist.length; i3++) peak = Math.max(peak, hist[i3].best, hist[i3].avg);
-    for (var si2 = 0; si2 < steps1.length; si2++) { if (steps1[si2] * 4 >= peak) { maxY = steps1[si2] * 4; break; } }
-    var xAt = function (i) { return padL + (Wp - padL - padR) * (GENS <= 1 ? 0 : i / (GENS - 1)); };
-    var yAt = function (v) { return Hp - padB - (Hp - padT - padB) * Math.min(1, v / maxY); };
-    g.strokeStyle = 'rgba(255,255,255,0.08)';
-    g.lineWidth = 1;
-    for (var r = 0; r <= 4; r++) {
-      var yy = padT + (Hp - padT - padB) * r / 4;
-      g.beginPath(); g.moveTo(padL, yy); g.lineTo(Wp - padR, yy); g.stroke();
+  function saveCfg() { try { localStorage.setItem(STORE, JSON.stringify(cfgs)); } catch (e) {} }
+
+  // 每个席位一套可训练权重（默认手写值）
+  var TW = (function () {
+    var arr = [];
+    for (var i = 0; i < SEATS; i++) arr.push(HAND.slice());
+    try {
+      var s = JSON.parse(localStorage.getItem(WSTORE) || 'null');
+      if (s && s.length === arr.length) {
+        s.forEach(function (v, i) {
+          if (v && v.length === HAND.length && v.every(function (x) { return typeof x === 'number' && isFinite(x); })) arr[i] = v.slice();
+        });
+      }
+    } catch (e) { /* ignore */ }
+    return arr;
+  })();
+  function saveW() { try { localStorage.setItem(WSTORE, JSON.stringify(TW)); } catch (e) {} }
+  var useWeights = false;
+
+  // 大模型席位的「经验本」：上一场打成什么样，下一场写进提示词（in-context 学习）
+  var MEM = (function () {
+    var a = [];
+    for (var i = 0; i < SEATS; i++) a.push([]);
+    try {
+      var s = JSON.parse(localStorage.getItem(MSTORE) || 'null');
+      if (s && s.length === a.length) a = s.map(function (v) { return Array.isArray(v) ? v.slice(-3) : []; });
+    } catch (e) { /* ignore */ }
+    return a;
+  })();
+  function saveMem() { try { localStorage.setItem(MSTORE, JSON.stringify(MEM)); } catch (e) {} }
+
+  var tanks = [], bullets = [], parts = [], running = false, over = false, winner = null;
+  var nowMs = 0, lastFrame = 0, raf = null;
+  var interval = 2500, logs = [], matchNo = 0, matchRecorded = true;
+  var elRoster = document.getElementById('tank-roster');
+  var elStats = document.getElementById('tank-stats');
+  var elLog = document.getElementById('tank-ledger');
+  var elNote = document.getElementById('tank-note');
+  var elPhase = document.getElementById('tank-phase');
+  var btnStart = document.getElementById('tank-start');
+  var btnReset = document.getElementById('tank-reset');
+  var btnClear = document.getElementById('tank-clear');
+  var selInt = document.getElementById('tank-interval');
+  var elCfg = document.getElementById('tank-config');
+
+  function boom(x, y, color, n) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * Math.PI * 2, s = 40 + Math.random() * 150;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.4 + Math.random() * 0.4, c: color });
     }
-    g.fillStyle = 'rgba(171,168,188,0.9)';
-    g.font = '9px "SFMono-Regular", Consolas, monospace';
-    g.textAlign = 'right'; g.textBaseline = 'middle';
-    for (var q = 0; q <= 4; q++) {
-      g.fillText(Math.round(maxY * (4 - q) / 4), padL - 5, padT + (Hp - padT - padB) * q / 4);
-    }
-    if (hist.length > 1) {
-      var draw = function (key, color) {
-        g.strokeStyle = color; g.lineWidth = 1.6; g.beginPath();
-        for (var i2 = 0; i2 < hist.length; i2++) {
-          var px = xAt(i2), py = yAt(hist[i2][key]);
-          if (i2 === 0) g.moveTo(px, py); else g.lineTo(px, py);
-        }
-        g.stroke();
-      };
-      draw('avg', 'rgba(95,201,222,0.85)');
-      draw('best', 'rgba(155,140,255,1)');
-    }
-    g.textAlign = 'left'; g.textBaseline = 'top';
-    g.fillText('0 代', padL, Hp - padB + 5);
-    g.textAlign = 'right';
-    g.fillText(GENS + ' 代', Wp - padR, Hp - padB + 5);
+  }
+  function log(s) { logs.unshift(s); if (logs.length > 7) logs.pop(); }
+  function shortName(t) { return dispName(t.i).slice(0, 8); }
+
+  function brainOf(i) {
+    if (cfgs[i].role === 'human') return 'human';
+    if (useWeights) return 'local';
+    return (cfgs[i].key && cfgs[i].base && cfgs[i].model) ? 'llm' : 'local';
+  }
+  function brainTag(t) {
+    if (t.brain === 'human') return '真人';
+    if (t.brain === 'llm') return 'LLM';
+    if (useWeights) return '训练';
+    return '本地';
+  }
+  function localNote(t) {
+    if (!useWeights && TW[t.i].join(',') !== HAND.join(',')) return '训练权重 · 锁定 ' + (t.target ? shortName(t.target) : '—');
+    if (useWeights) return '训练权重 · 锁定 ' + (t.target ? shortName(t.target) : '—');
+    return '手写策略 · 锁定 ' + (t.target ? shortName(t.target) : '—');
   }
 
-  /* ---- 训练 ---- */
-  function trainGen() {
-    var cands = [], i, k;
-    for (i = 0; i < POP; i++) {
-      var wt = [];
-      for (k = 0; k < 4; k++) wt.push(mean[k] + sigma[k] * gauss());
-      var sum = 0;
-      for (var r = 0; r < ROUNDS; r++) sum += simulate(wt, 5000 + gen * 17 + r * 91, CAP);
-      cands.push({ w: wt, fit: sum / ROUNDS });
-    }
-    cands.sort(function (a, b) { return b.fit - a.fit; });
-    if (cands[0].fit > archFit) { archFit = cands[0].fit; archW = cands[0].w.slice(); }
-    var el = cands.slice(0, ELITE);
-    for (k = 0; k < 4; k++) {
-      var mu = 0;
-      for (i = 0; i < ELITE; i++) mu += el[i].w[k];
-      mu /= ELITE;
-      var sg = 0;
-      for (i = 0; i < ELITE; i++) sg += Math.pow(el[i].w[k] - mu, 2);
-      sg = Math.sqrt(sg / ELITE);
-      mean[k] = mu;
-      sigma[k] = Math.max(0.08, sg * 1.2);
-    }
-    var avg = cands.reduce(function (a, c) { return a + c.fit; }, 0) / POP;
-    hist.push({ best: cands[0].fit, avg: avg });
-    gen++;
-    drawChart();
-    if (elTag) elTag.textContent = '第 ' + gen + ' 代';
-    if (elGen) elGen.textContent = gen + ' / ' + GENS;
-    if (elNote) elNote.textContent = '刚学完第 ' + gen + ' 代：最好的一组能吃到 ' + cands[0].fit.toFixed(0) + ' 个果实（种群均值 ' + avg.toFixed(0) + '）。';
-    if (gen < GENS) {
-      window.setTimeout(trainGen, 0);
-    } else {
-      training = false;
-      W = archW.slice();
-      if (btnTrain) { btnTrain.textContent = '再学 30 代'; btnTrain.classList.remove('is-on'); }
-      if (elTag) elTag.textContent = '收敛';
-      if (elNote) elNote.textContent = '学完了：历史最佳一组平均 ' + archFit.toFixed(1) + ' 个果实，权重 [' + archW.map(function (v) { return v.toFixed(2); }).join(', ') + ']。';
-      reset();
-    }
-  }
-  function startTrain() {
-    if (training) return;
-    training = true; gen = 0; hist = [];
-    if (btnTrain) { btnTrain.textContent = '训练中…'; btnTrain.classList.add('is-on'); }
-    if (elTag) elTag.textContent = '第 0 代';
-    drawChart();
-    window.setTimeout(trainGen, 30);
-  }
-
-  if (btnTrain) btnTrain.addEventListener('click', startTrain);
-  if (btnAI) btnAI.addEventListener('click', function () { setAI(!aiOn); });
-  if (btnReset) btnReset.addEventListener('click', reset);
-
-  var KEYMAP = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, W: 0, D: 1, S: 2, A: 3 };
-  function onKey(e) {
-    if (e.key === ' ' || e.key === 'Spacebar') {
-      if (aiOn || !dead) return;
-      e.preventDefault(); reset(); return;
-    }
-    var k = KEYMAP[e.key];
-    if (k === undefined) return;
-    e.preventDefault();
-    if (aiOn) setAI(false);            // 按方向键即接管
-    turnTo(k);
-  }
-  cv.addEventListener('keydown', function (e) {
-    if (!aiOn) onKey(e);
-  });
-  cv.addEventListener('click', function () {
-    cv.focus({ preventScroll: true });
-    if (aiOn) setAI(false);
-    else if (dead) reset();
-  });
-  document.addEventListener('keydown', function (e) {
-    if (aiOn || !hover || document.activeElement === cv) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var t = e.target && e.target.tagName;
-    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
-    onKey(e);
-  });
-  if (card) {
-    card.addEventListener('pointerenter', function () { hover = true; });
-    card.addEventListener('pointerleave', function () { hover = false; });
-  }
-  if (dpad) {
-    Array.prototype.forEach.call(dpad.querySelectorAll('button'), function (b) {
-      b.addEventListener('click', function () {
-        cv.focus({ preventScroll: true });
-        if (aiOn) setAI(false);
-        turnTo(parseInt(b.getAttribute('data-dir'), 10));
+  function buildTanks(regen) {
+    if (regen !== false) genMap();
+    tanks = []; bullets = []; parts = []; logs = [];
+    nowMs = 0; lastFrame = 0;
+    for (var i = 0; i < cfgs.length; i++) {
+      if (!cfgs[i].on) continue;
+      var s = SPAWN[i], br = brainOf(i);
+      tanks.push({
+        i: i, cfg: cfgs[i], x: s.x, y: s.y, a: s.a, hp: HP, alive: true, vx: 0, vy: 0,
+        turn: 0, move: 0, fire: false, cool: 0, kills: 0, hits: 0, taken: 0, shots: 0,
+        role: cfgs[i].role, brain: br, busy: false, lastAt: 0, target: null,
+        note: br === 'human' ? '真人操控 · 点战场后 ←→ 转向 / ↑↓ 前进 / 空格开炮'
+          : (br === 'llm' ? '等待第一次决策' : '权重策略'), err: ''
       });
+    }
+    over = false; winner = null; matchRecorded = false;
+    log('第 ' + (++matchNo) + ' 场开打：' + tanks.length + ' 辆坦克 · 每 ' + HP + ' 发命中淘汰 · 随机地图 #' + mapNo);
+    paintRoster(); paintStats(); paintLog();
+    updateLiveNote();
+  }
+  function paintRoleHint() {
+    var el = document.getElementById('tank-roles');
+    if (el) el.textContent = '当前：' + aiCount() + ' AI + ' + humanCount() + ' 真人（最多 5 AI + 1 真人）';
+  }
+  function updateLiveNote() {
+    if (!elNote) return;
+    if (tanks.length < 2) { elNote.textContent = '至少让两辆坦克参战。'; return; }
+    var llm = tanks.filter(function (t) { return t.brain === 'llm'; }).length;
+    var human = tanks.filter(function (t) { return t.brain === 'human'; }).length;
+    var ai = tanks.length - human;
+    if (human) elNote.textContent = '当前 ' + ai + ' 个 AI + 1 位真人同台。真人：先点一下战场，再用 ←→ 转向 / ↑↓ 前进后退 / 空格开炮。';
+    else if (useWeights) elNote.textContent = '当前 ' + ai + ' 个 AI 全部用各席位的训练权重上场（API 暂时不用）。';
+    else if (llm) elNote.textContent = ai + ' 个 AI 中 ' + llm + ' 个由真实模型驾驶，其余用本地权重策略（可在下方训练）。';
+    else elNote.textContent = ai + ' 个 AI 都还没填 Key：现在是各席位的权重策略在打，可在下方训练它们。';
+    paintRoleHint();
+  }
+
+  function observe(t) {
+    var enemies = [], threats = [], i, j;
+    for (i = 0; i < tanks.length; i++) {
+      var e = tanks[i];
+      if (e === t || !e.alive) continue;
+      var d = Math.hypot(e.x - t.x, e.y - t.y);
+      var deg = Math.round(Math.atan2(e.y - t.y, e.x - t.x) * 180 / Math.PI);
+      enemies.push(dispName(e.i) + '(' + Math.round(d) + 'px,' + deg + '°)');
+    }
+    for (j = 0; j < bullets.length; j++) {
+      var b = bullets[j];
+      if (b.owner === t.i) continue;
+      var d2 = Math.hypot(b.x - t.x, b.y - t.y);
+      if (d2 < 170) threats.push(Math.round(d2) + 'px,' + Math.round(Math.atan2(b.y - t.y, b.x - t.x) * 180 / Math.PI) + '°');
+    }
+    var fx = t.x + Math.cos(t.a) * 46, fy = t.y + Math.sin(t.a) * 46;
+    var wall = hitWall(fx, fy, 4) ? '近' : '远';
+    var mem = (MEM[t.i] && MEM[t.i].length) ? ('前几场记录：' + MEM[t.i].join(' / ') + '。') : '';
+    return mem + '场地' + W + 'x' + H + '。你:' + Math.round(t.x) + ',' + Math.round(t.y) +
+      ' 朝向' + Math.round(t.a * 180 / Math.PI) + '° 血量' + t.hp + '/' + HP + '。' +
+      '敌:' + (enemies.join(';') || '无') + '。来袭弹:' + (threats.slice(0, 3).join(';') || '无') + '。' +
+      '前方墙:' + wall + '。只回 JSON:{"turn":-1|0|1,"move":-1|0|1,"fire":true|false,"note":"一句话"}';
+  }
+
+  var SYS = '你是坦克对战选手。只输出一个 JSON 对象，不要 markdown、不要解释。turn:-1左转/0不转/1右转；move:1前进/-1后退/0停；fire:是否开炮；note:不超过18字的中文战术理由。';
+  function parseAct(txt) {
+    var s = String(txt || '').replace(/```/g, '');
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a < 0 || b <= a) throw new Error('模型没返回 JSON');
+    var o;
+    try { o = JSON.parse(s.slice(a, b + 1)); } catch (e) { throw new Error('JSON 解析失败'); }
+    var t = clamp(Number(o.turn) || 0, -1, 1);
+    var m = clamp(Number(o.move) || 0, -1, 1);
+    var f = o.fire === true || o.fire === 1 || o.fire === 'true';
+    return { turn: t, move: m, fire: f, note: String(o.note || '模型决策').slice(0, 24) };
+  }
+  function errText(code) {
+    return ({ 401: 'Key 无效', 403: '无权限/未开通模型', 404: '地址或模型名错', 429: '限流或余额不足' })[code] || ('HTTP ' + code);
+  }
+
+  function decide(t) {
+    if (t.busy || !t.alive || t.brain !== 'llm') return;
+    t.busy = true; t.lastAt = nowMs;
+    var cfg = t.cfg;
+    if (!cfg.base || !cfg.model) {
+      t.brain = 'local'; t.err = '缺接口地址或模型名，退回本地权重';
+      t.note = t.err; log(shortName(t) + ' ' + t.err);
+      t.busy = false; return;
+    }
+    t.note = '模型思考中…';
+    var url = String(cfg.base).replace(/\/+$/, '') + '/chat/completions';
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+      body: JSON.stringify({
+        model: cfg.model,
+        messages: [{ role: 'system', content: SYS }, { role: 'user', content: observe(t) }],
+        temperature: 0.2, max_tokens: 120
+      }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (!r.ok) throw new Error(errText(r.status));
+      return r.json();
+    }).then(function (j) {
+      var txt = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+      var a = parseAct(txt);
+      t.turn = a.turn; t.move = a.move; t.fire = a.fire; t.note = a.note; t.err = '';
+      log(shortName(t) + ' → ' + a.note);
+    }).catch(function (e) {
+      t.err = e.name === 'AbortError' ? '超时 8s，退回本地权重' :
+        (/fetch|network|Failed/i.test(e.message) ? '网络/CORS 失败，退回本地权重' : e.message);
+      t.note = t.err; t.brain = 'local';
+      log(shortName(t) + ' ' + t.err);
+    }).then(function () {
+      window.clearTimeout(timer); t.busy = false; paintRoster(); paintStats(); paintLog();
     });
   }
 
-  /* 调试 / 自测钩子：查看当前对局状态 */
-  window.__snakeState = function () {
-    return { aiOn: aiOn, dead: dead, armed: armed, steps: steps, eaten: eaten, best: myBest, gen: gen, w: W.slice() };
-  };
-
-  reset();
-  drawChart();
-})();
-
-/* ==================== GAME 05 · AI 吃豆人（CEM 学 5 个特征权重） ==================== */
-(function () {
-  var cv = document.getElementById('pac-canvas');
-  if (!cv) return;
-  var ctx = cv.getContext('2d');
-  var chart = document.getElementById('pac-chart');
-  var CELL = 22;
-  var MAP = [
-    '###############',
-    '#......#......#',
-    '#.##.#.#.#.##.#',
-    '#o##.#...#.##o#',
-    '#.##.#.#.#.##.#',
-    '#.............#',
-    '#.##.#.#.#.##.#',
-    '#....#...#....#',
-    '#.##.#.#.#.##.#',
-    '#o...........o#',
-    '#.##.#.#.#.##.#',
-    '#......#......#',
-    '###############'
-  ];
-  var MW = MAP[0].length, MH = MAP.length;
-  var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-
-  var elScore = document.getElementById('pc-score');
-  var elLeft = document.getElementById('pc-left');
-  var elDeaths = document.getElementById('pc-deaths');
-  var elMine = document.getElementById('pc-mine');
-  var elGen = document.getElementById('pc-gen');
-  var elNote = document.getElementById('pc-note');
-  var elLedger = document.getElementById('pc-ledger');
-  var elTag = document.getElementById('pc-curve-tag');
-  var btnTrain = document.getElementById('pc-train');
-  var btnAI = document.getElementById('pc-ai');
-  var btnReset = document.getElementById('pc-reset');
-  var dpad = document.getElementById('pac-dpad');
-  var card = cv.closest('.game-card');
-
-  var CAP = 420, POP = 8, ELITE = 3, GENS = 20, ROUNDS = 2;
-  var PW = [1, 0, 0.5, 0, 0];
-  var mean = PW.slice(), sigma = [0.06, 0.05, 0.06, 0.06, 0.05];
-  var archW = PW.slice(), archFit = -1, baseScore = 50, baseSet = false, bestSeen = -1, stale = 0;
-  var hist = [], gen = 0, training = false;
-
-  var pac, dir, ghosts, grid, left, score, scared, over, timer = null, aiOn = true, deaths = 0, steps = 0, run = 0;
-  var myBest = 0, minePlayed = false, wantDir = null, hover = false, armed = true;
-
-  function isWall(x, y) { return x < 0 || y < 0 || x >= MW || y >= MH || MAP[y][x] === '#'; }
-  function bfs(sx, sy, blocked) {              // blocked: 可选，Uint8Array，1 表示这格被别的幽灵占着
-    var d = new Int32Array(MW * MH).fill(-1);
-    var q = [sy * MW + sx];
-    d[sy * MW + sx] = 0;
-    for (var i = 0; i < q.length; i++) {
-      var cur = q[i], cx = cur % MW, cy = (cur / MW) | 0;
-      for (var k = 0; k < 4; k++) {
-        var nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
-        if (isWall(nx, ny)) continue;
-        if (blocked && blocked[ny * MW + nx]) continue;
-        var id = ny * MW + nx;
-        if (d[id] >= 0) continue;
-        d[id] = d[cur] + 1; q.push(id);
-      }
+  function shoot(t) {
+    if (t.cool > 0 || !t.alive) return;
+    t.cool = COOL; t.shots++;
+    var ang = t.a + (Math.random() - 0.5) * 2 * NOISE;
+    var bx = t.x + Math.cos(t.a) * 20, by = t.y + Math.sin(t.a) * 20;
+    bullets.push({ x: bx, y: by, px: bx, py: by, vx: Math.cos(ang) * BSPD, vy: Math.sin(ang) * BSPD, owner: t.i, life: 2.2, color: t.cfg.color });
+  }
+  function recordMatch() {
+    if (matchRecorded || !tanks.length) return;
+    matchRecorded = true;
+    tanks.forEach(function (t) {
+      if (!cfgs[t.i] || !cfgs[t.i].key || cfgs[t.i].role === 'human') return;
+      var line = '你开火' + t.shots + '命中' + t.hits + '、击毁' + t.kills + '、被击中' + t.taken + '次、' + (t.alive ? '活到最后' : '被淘汰');
+      MEM[t.i].push(line); if (MEM[t.i].length > 3) MEM[t.i].shift();
+    });
+    saveMem();
+  }
+  function kill(victim, killer) {
+    victim.alive = false; victim.hp = 0;
+    if (killer) { killer.kills++; killer.hits++; }
+    boom(victim.x, victim.y, victim.cfg.color, 22);
+    log(killer ? shortName(killer) + ' 击毁 ' + shortName(victim) : shortName(victim) + ' 自毁');
+    var live = tanks.filter(function (t) { return t.alive; });
+    if (live.length <= 1 && !over) {
+      over = true; winner = live[0] || null; running = false;
+      recordMatch();
+      log('比赛结束：' + (winner ? dispName(winner.i) + ' 获胜' : '同归于尽'));
+      if (elPhase) elPhase.textContent = winner ? '胜者 · ' + dispName(winner.i) : '平局';
+      if (btnStart) { btnStart.textContent = '开始新对战'; btnStart.classList.remove('is-on'); }
     }
-    return d;
+    paintRoster(); paintStats(); paintLog();
+  }
+  function finishByTime() {
+    over = true; running = false;
+    var live = tanks.filter(function (t) { return t.alive; });
+    live.sort(function (a, b) { return b.kills - a.kills; });
+    winner = live[0] || null;
+    recordMatch();
+    log('时间到 · ' + (winner ? shortName(winner) + ' 按击杀数获胜' : '同归于尽'));
+    if (elPhase) elPhase.textContent = '时间到 · ' + (winner ? shortName(winner) : '平局');
+    if (btnStart) { btnStart.textContent = '开始新对战'; btnStart.classList.remove('is-on'); }
+    paintRoster(); paintStats(); paintLog();
   }
 
-  function newGame() {
-    grid = [];
-    left = 0;
-    for (var y = 0; y < MH; y++) {
-      grid[y] = [];
-      for (var x = 0; x < MW; x++) {
-        var c = MAP[y][x];
-        grid[y][x] = (c === '.' || c === 'o') ? c : ' ';
-        if (c === '.' || c === 'o') left++;
-      }
-    }
-    pac = { x: 3, y: 11 };
-    dir = 1;
-    ghosts = [
-      { x: 1, y: 5, hx: 1, hy: 5, eaten: false, color: '#FF8A7A', px: -1, py: -1 },
-      { x: 13, y: 5, hx: 13, hy: 5, eaten: false, color: '#9B8CFF', px: -1, py: -1 },
-      { x: 7, y: 3, hx: 7, hy: 3, eaten: false, color: '#5FC9DE', px: -1, py: -1 }
-    ];
-    score = 0; scared = 0; over = false; steps = 0;
-  }
-
-  function pelletField() {
-    var d = new Int32Array(MW * MH).fill(-1), q = [];
-    for (var y = 0; y < MH; y++) for (var x = 0; x < MW; x++) {
-      if (grid[y][x] === '.' || grid[y][x] === 'o') { d[y * MW + x] = 0; q.push(y * MW + x); }
-    }
-    for (var i = 0; i < q.length; i++) {
-      var cur = q[i], cx = cur % MW, cy = (cur / MW) | 0;
-      for (var k = 0; k < 4; k++) {
-        var nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
-        if (isWall(nx, ny)) continue;
-        var id = ny * MW + nx;
-        if (d[id] >= 0) continue;
-        d[id] = d[cur] + 1; q.push(id);
-      }
-    }
-    return d;
-  }
-
-  function choose(wt) {
-    var pf = pelletField();
-    var gd = ghosts.map(function (g) { return bfs(g.x, g.y); });
-    var bestA = -1, bestS = -1e9, bestF = null, rows = [];
-    for (var a = 0; a < 4; a++) {
-      var nx = pac.x + DIRS[a][0], ny = pac.y + DIRS[a][1];
-      if (isWall(nx, ny)) continue;
-      var id = ny * MW + nx;
-      var dPellet = pf[id]; if (dPellet < 0) dPellet = 60;
-      var threat = 0;
-      for (var g = 0; g < gd.length; g++) {
-        var dg = gd[g][id]; if (dg < 0) dg = 40;
-        var t = scared > 0 ? -8 / (1 + dg) : 8 / (1 + dg);
-        if (t > threat) threat = t;
-      }
-      var kind = grid[ny][nx];
-      var f2 = kind === 'o' ? 1 : 0;
-      var open = 0;
-      for (var b = 0; b < 4; b++) if (!isWall(nx + DIRS[b][0], ny + DIRS[b][1])) open++;
-      var f3 = open / 3, f4 = open <= 1 ? 1 : 0;
-      var f = [-dPellet, -threat, f2, f3, -f4];
-      var sc = wt[0] * f[0] + wt[1] * f[1] + wt[2] * f[2] + wt[3] * f[3] + wt[4] * f[4];
-      rows.push({ a: a, f: f, sc: sc });
-      if (sc > bestS) { bestS = sc; bestA = a; bestF = f; }
-    }
-    return { a: bestA, rows: rows, f: bestF };
-  }
-
-  function movePac(a) {
-    pac.x += DIRS[a][0]; pac.y += DIRS[a][1]; dir = a;
-    var c = grid[pac.y][pac.x];
-    if (c === '.' || c === 'o') {
-      score += c === 'o' ? 50 : 10;
-      if (c === 'o') { scared = 40; ghosts.forEach(function (g) { g.eaten = false; }); }
-      grid[pac.y][pac.x] = ' '; left--;
-    }
-  }
-  function ghostGoal(i) {
-    // 三只走同一个最短路径会精确叠成一格（看起来像「幽灵变少了」），所以分头：正面 / 抄前路 / 兜侧面
-    if (i === 0) return pac;
-    var fwd = DIRS[dir], side = DIRS[(dir + 1) % 4];
-    var tx, ty;
-    if (i === 1) { tx = pac.x + fwd[0] * 2; ty = pac.y + fwd[1] * 2; }
-    else { tx = pac.x + side[0] * 2; ty = pac.y + side[1] * 2; }
-    if (isWall(tx, ty)) {                          // 目标落在墙里就退一格，再不行就只能盯人
-      if (i === 2) { tx = pac.x - side[0]; ty = pac.y - side[1]; }
-      else { tx = pac.x + fwd[0]; ty = pac.y + fwd[1]; }
-    }
-    if (isWall(tx, ty)) return pac;
-    return { x: tx, y: ty };
-  }
-  function moveGhosts() {
-    var dp = bfs(pac.x, pac.y);                    // 从吃豆人出发的距离场
-    for (var i = 0; i < ghosts.length; i++) {
-      var g = ghosts[i];
-      var bx = g.x, by = g.y;
-      if (scared > 0) {
-        // 受惊：沿路乱窜，但不许一步折回刚才那格（否则会在两格之间来回抖）
-        var opts = [], a2;
-        for (a2 = 0; a2 < 4; a2++) {
-          var ox = g.x + DIRS[a2][0], oy = g.y + DIRS[a2][1];
-          if (isWall(ox, oy) || (g.px === ox && g.py === oy)) continue;
-          opts.push(a2);
+  function step(dt) {
+    nowMs += dt;
+    if (nowMs >= MATCH_LIMIT) { finishByTime(); return; }
+    var i, t;
+    for (i = 0; i < tanks.length; i++) {
+      t = tanks[i];
+      if (!t.alive) continue;
+      if (t.cool > 0) t.cool -= dt;
+      var ox = t.x, oy = t.y;
+      if (t.brain === 'human') {
+        var left = keys.a || keys.arrowleft, right = keys.d || keys.arrowright;
+        var fwd = keys.w || keys.arrowup, back = keys.s || keys.arrowdown;
+        t.a += ((right ? 1 : 0) - (left ? 1 : 0)) * TURN * dt;
+        var slh = SPEED * ((fwd ? 1 : 0) - (back ? 1 : 0)) * dt;
+        var nxh = t.x + Math.cos(t.a) * slh, nyh = t.y + Math.sin(t.a) * slh;
+        if (!blockedAt(nxh, nyh, t, tanks)) { t.x = nxh; t.y = nyh; }
+        else {
+          if (!blockedAt(nxh, t.y, t, tanks)) t.x = nxh;
+          if (!blockedAt(t.x, nyh, t, tanks)) t.y = nyh;
         }
-        if (!opts.length) {                        // 进了死胡同，只能原路退出
-          for (a2 = 0; a2 < 4; a2++) {
-            if (!isWall(g.x + DIRS[a2][0], g.y + DIRS[a2][1])) opts.push(a2);
+        if (keys[' '] || keys.spacebar) shoot(t);
+        t.note = '真人操控 · ←→ 转向 · ↑↓ 前进后退 · 空格开炮';
+      } else if (t.brain === 'llm') {
+        if (!t.target || !t.target.alive) {
+          var near = null, nd = 1e9;
+          for (var q = 0; q < tanks.length; q++) {
+            if (tanks[q] === t || !tanks[q].alive) continue;
+            var dd = Math.hypot(tanks[q].x - t.x, tanks[q].y - t.y);
+            if (dd < nd) { nd = dd; near = tanks[q]; }
+          }
+          t.target = near;
+        }
+        if (nowMs - t.lastAt >= interval / 1000) decide(t);
+        var steering = 0;
+        if (nowMs - t.lastAt < 0.6 && t.turn !== 0) steering = t.turn;
+        else if (t.target) {
+          var wantA = Math.atan2(t.target.y - t.y, t.target.x - t.x);
+          var da2 = angDiff(wantA, t.a);
+          steering = da2 > 0.04 ? 1 : (da2 < -0.04 ? -1 : 0);
+        }
+        t.a += steering * TURN * dt;
+        var sl = SPEED * t.move * dt;
+        var nx = t.x + Math.cos(t.a) * sl, ny = t.y + Math.sin(t.a) * sl;
+        if (!blockedAt(nx, ny, t, tanks)) { t.x = nx; t.y = ny; }
+        else {
+          if (!blockedAt(nx, t.y, t, tanks)) t.x = nx;
+          if (!blockedAt(t.x, ny, t, tanks)) t.y = ny;
+        }
+        if (t.fire) shoot(t);
+      } else {
+        var a = act(t, tanks, bullets, TW[t.i] || HAND);
+        t.a += a.s * TURN * dt;
+        var sl2 = SPEED * a.m * dt;
+        var nx2 = t.x + Math.cos(t.a) * sl2, ny2 = t.y + Math.sin(t.a) * sl2;
+        if (!blockedAt(nx2, ny2, t, tanks)) { t.x = nx2; t.y = ny2; }
+        else {
+          if (!blockedAt(nx2, t.y, t, tanks)) t.x = nx2;
+          if (!blockedAt(t.x, ny2, t, tanks)) t.y = ny2;
+        }
+        if (a.fire) shoot(t);
+        t.note = localNote(t);
+      }
+      t.vx = (t.x - ox) / dt; t.vy = (t.y - oy) / dt;
+    }
+    for (var b = bullets.length - 1; b >= 0; b--) {
+      var p = bullets[b];
+      p.px = p.x; p.py = p.y;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      var gone = p.life <= 0 || hitWall(p.x, p.y, 3);
+      if (!gone) {
+        for (var k = 0; k < tanks.length; k++) {
+          var v = tanks[k];
+          if (!v.alive || v.i === p.owner) continue;
+          if (segHit(p.px, p.py, p.x, p.y, v.x, v.y, HITR)) {
+            v.hp--; v.taken++; boom(p.x, p.y, p.color, 9); gone = true;
+            var own = null;
+            for (var z = 0; z < tanks.length; z++) if (tanks[z].i === p.owner) { own = tanks[z]; break; }
+            if (v.hp <= 0) kill(v, own);
+            else { log(shortName(v) + ' 中弹，剩 ' + v.hp + ' 血'); if (own) own.hits++; }
+            break;
           }
         }
-        if (opts.length) {
-          var pick = opts[(g.x * 7 + g.y * 13 + i * 5 + steps * 11) % opts.length];
-          bx = g.x + DIRS[pick][0]; by = g.y + DIRS[pick][1];
-        }
-      } else {
-        // 追人：往各自目标更近的邻格走（距离场严格递减，不会打转）
-        var tg = ghostGoal(i);
-        var occ = new Uint8Array(MW * MH);           // 别的幽灵站着的格子先绕开，免得三只叠成一格
-        for (var k2 = 0; k2 < ghosts.length; k2++) {
-          if (k2 !== i) occ[ghosts[k2].y * MW + ghosts[k2].x] = 1;
-        }
-        var fld = (tg.x === pac.x && tg.y === pac.y) ? bfs(pac.x, pac.y, occ) : bfs(tg.x, tg.y, occ);
-        if (fld[g.y * MW + g.x] < 0) {               // 唯一通路被队友堵住，就只能叠上去
-          fld = (tg.x === pac.x && tg.y === pac.y) ? dp : bfs(tg.x, tg.y);
-        }
-        var best = -1e9;
-        for (var a = 0; a < 4; a++) {
-          var nx = g.x + DIRS[a][0], ny = g.y + DIRS[a][1];
-          if (isWall(nx, ny)) continue;
-          var d = fld[ny * MW + nx];
-          if (d < 0) continue;
-          var v = -d * 10 - ((g.px === nx && g.py === ny) ? 1 : 0);   // 距离优先，平局时别回头
-          if (v > best) { best = v; bx = nx; by = ny; }
-        }
       }
-      g.px = g.x; g.py = g.y;                      // 记住这一步的起点，供下一帧判回头
-      g.x = bx; g.y = by;
+      if (gone) bullets.splice(b, 1);
     }
-  }
-  function collide() {
-    for (var i = 0; i < ghosts.length; i++) {
-      if (ghosts[i].x === pac.x && ghosts[i].y === pac.y) {
-        if (scared > 0) {
-          if (!ghosts[i].eaten) { score += 200; ghosts[i].eaten = true; }
-          ghosts[i].x = ghosts[i].hx; ghosts[i].y = ghosts[i].hy;
-          ghosts[i].px = -1; ghosts[i].py = -1;
-        } else return true;
-      }
+    for (var q2 = parts.length - 1; q2 >= 0; q2--) {
+      var r = parts[q2]; r.x += r.vx * dt; r.y += r.vy * dt; r.life -= dt;
+      if (r.life <= 0) parts.splice(q2, 1);
     }
-    return false;
   }
 
   function draw() {
-    ctx.fillStyle = '#12111B';
-    ctx.fillRect(0, 0, cv.width, cv.height);
-    for (var y = 0; y < MH; y++) {
-      for (var x = 0; x < MW; x++) {
-        if (MAP[y][x] === '#') {
-          ctx.fillStyle = 'rgba(109,95,199,0.30)';
-          ctx.fillRect(x * CELL + 1, y * CELL + 1, CELL - 2, CELL - 2);
-          ctx.strokeStyle = 'rgba(155,140,255,0.42)';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(x * CELL + 1.5, y * CELL + 1.5, CELL - 3, CELL - 3);
+    ctx.fillStyle = '#F5F4F8'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(26,25,38,0.045)';
+    for (var gx = 28; gx < W; gx += 28) ctx.fillRect(gx, 0, 1, H);
+    for (var gy = 28; gy < H; gy += 28) ctx.fillRect(0, gy, W, 1);
+    ctx.fillStyle = '#2C2B38';
+    for (var i = 0; i < WALLS.length; i++) {
+      var w = WALLS[i];
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(w.x, w.y, w.w, w.h, 4);
+      else ctx.rect(w.x, w.y, w.w, w.h);
+      ctx.fill();
+    }
+    for (var b = 0; b < bullets.length; b++) {
+      var p = bullets[b];
+      ctx.strokeStyle = p.color; ctx.globalAlpha = 0.35; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#22212C';
+      ctx.beginPath(); ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2); ctx.fill();
+    }
+    for (var q = 0; q < parts.length; q++) {
+      var r = parts[q]; ctx.globalAlpha = clamp(r.life * 2, 0, 1); ctx.fillStyle = r.c;
+      ctx.fillRect(r.x - 2, r.y - 2, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+    for (var k = 0; k < tanks.length; k++) {
+      var t = tanks[k];
+      if (!t.alive) continue;
+      ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.a);
+      ctx.fillStyle = 'rgba(26,25,38,0.15)'; ctx.fillRect(-13, -10, 26, 20);
+      ctx.fillStyle = t.cfg.color; ctx.strokeStyle = '#22212C'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-12, -10, 24, 20, 5); else ctx.rect(-12, -10, 24, 20);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#22212C'; ctx.fillRect(2, -3, 17, 6);
+      ctx.fillStyle = t.cfg.color; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+      ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#22212C';
+      ctx.fillText(dispName(t.i), t.x, t.y - 18);
+      for (var h = 0; h < HP; h++) {
+        ctx.fillStyle = h < t.hp ? '#E2604E' : 'rgba(44,43,56,0.18)';
+        ctx.fillRect(t.x - 19 + h * 8, t.y + 15, 6, 3);
+      }
+    }
+    if (over) {
+      ctx.fillStyle = 'rgba(245,244,248,0.88)'; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#22212C';
+      ctx.font = '600 28px system-ui, sans-serif';
+      ctx.fillText(winner ? dispName(winner.i) + ' 获胜' : '同归于尽', W / 2, H / 2 - 6);
+      ctx.font = '13px system-ui, sans-serif'; ctx.fillStyle = '#5B5A68';
+      ctx.fillText('点击「开始新对战」再来一局', W / 2, H / 2 + 22);
+    }
+  }
+
+  function paintRoster() {
+    if (!elRoster) return;
+    elRoster.innerHTML = tanks.map(function (t) {
+      return '<span class="tank-chip' + (t.alive ? '' : ' is-dead') + '" title="' + esc(t.note) + '">' +
+        '<i style="background:' + t.cfg.color + '"></i>' + esc(dispName(t.i)) +
+        '<b>' + t.kills + ' 杀</b></span>';
+    }).join('');
+  }
+  function paintStats() {
+    if (!elStats) return;
+    elStats.innerHTML = tanks.map(function (t) {
+      return '<div class="tank-row' + (t.alive ? '' : ' is-dead') + '">' +
+        '<i style="background:' + t.cfg.color + '"></i>' +
+        '<span>' + esc(dispName(t.i)) + '</span>' +
+        '<b>' + (t.alive ? t.hp + '/' + HP : '淘汰') + '</b>' +
+        '<em>' + brainTag(t) + '</em></div>';
+    }).join('');
+  }
+  function paintLog() {
+    if (elLog) elLog.innerHTML = logs.map(function (s, i) {
+      return '<div class="ledger-row' + (i === 0 ? ' is-pos' : '') + '"><span>' + esc(s) + '</span></div>';
+    }).join('');
+  }
+
+  function loop(ts) {
+    if (!lastFrame) lastFrame = ts;
+    var dt = Math.min(0.05, (ts - lastFrame) / 1000);
+    lastFrame = ts;
+    if (running && !over) step(dt);
+    draw();
+    raf = window.requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (over) buildTanks();
+    if (tanks.length < 2) { if (elNote) elNote.textContent = '至少让两辆坦克参战。'; return; }
+    running = !running;
+    if (btnStart) {
+      btnStart.textContent = running ? '暂停对战' : '继续对战';
+      btnStart.classList.toggle('is-on', running);
+    }
+    if (elPhase) elPhase.textContent = running ? '对战中' : (over ? '已结束' : '已暂停');
+  }
+  function renderCfg() {
+    if (!elCfg) return;
+    elCfg.innerHTML = cfgs.map(function (c, i) {
+      return '<div class="tank-cfg-row" data-i="' + i + '">' +
+        '<span class="tank-cfg-name"><i style="background:' + COLORS[i] + '"></i>' +
+          '<input data-f="name" value="' + esc(c.name) + '" placeholder="名称（自定义）" aria-label="席位名称"></span>' +
+        '<select data-f="role" aria-label="席位身份">' +
+          '<option value="ai"' + (c.role === 'ai' ? ' selected' : '') + '>AI 大脑</option>' +
+          '<option value="human"' + (c.role === 'human' ? ' selected' : '') + '>真人玩家</option>' +
+        '</select>' +
+        '<input data-f="base" value="' + esc(c.base) + '" placeholder="接口地址 https://…/v1" aria-label="接口地址">' +
+        '<input data-f="model" value="' + esc(c.model) + '" placeholder="模型名（自定义）" aria-label="模型名">' +
+        '<input data-f="key" type="password" value="' + esc(c.key) + '" placeholder="自己的 API Key" aria-label="API Key" autocomplete="off">' +
+        '<button type="button" class="tank-test">测试</button>' +
+        '<label class="tank-on"><input type="checkbox" data-f="on"' + (c.on ? ' checked' : '') + '>参战</label></div>';
+    }).join('');
+  }
+
+  function applyCfg() {
+    tanks.forEach(function (t) {
+      var c = cfgs[t.i];
+      t.cfg = c; t.role = c.role;
+      if (c.role === 'human') { t.brain = 'human'; t.err = ''; }
+      else if (useWeights) { t.brain = 'local'; t.err = ''; }
+      else if (!c.key || !c.base || !c.model) { t.brain = 'local'; t.err = ''; }
+      else if (t.brain === 'local' && !t.err) { t.brain = 'llm'; }
+    });
+    paintStats(); updateLiveNote();
+  }
+  if (elCfg) {
+    elCfg.addEventListener('change', function (e) {
+      var row = e.target.closest('.tank-cfg-row'); if (!row) return;
+      var i = +row.getAttribute('data-i'), f = e.target.getAttribute('data-f');
+      if (!f) return;
+      cfgs[i][f] = f === 'on' ? e.target.checked : e.target.value;
+      if (f === 'role' || f === 'on') {
+        // 最多 5 个 AI：会顶破上限的那次改动直接挡回去，不让用户莫名换掉别人
+        if (f === 'on' && cfgs[i].on && cfgs[i].role === 'ai' && aiCount() > MAX_AI) {
+          cfgs[i].on = false; e.target.checked = false;
+          if (elNote) elNote.textContent = '最多 ' + MAX_AI + ' 个 AI：请先让一个 AI 席位不参战，或把它改成「真人玩家」。';
+          saveCfg(); paintRoleHint(); return;
+        }
+        if (f === 'role' && cfgs[i].role === 'ai' && aiCount() > MAX_AI) {
+          cfgs[i].role = 'human'; e.target.value = 'human';
+          if (elNote) elNote.textContent = '最多 ' + MAX_AI + ' 个 AI：想把这个真人改成 AI，先让另一个 AI 不参战。';
+          saveCfg(); paintRoleHint(); return;
+        }
+        normalizeRoles(i);
+        saveCfg(); renderCfg(); buildTanks(false);
+        return;
+      }
+      saveCfg(); applyCfg();
+    });
+    elCfg.addEventListener('input', function (e) {
+      var row = e.target.closest('.tank-cfg-row'); if (!row) return;
+      var f = e.target.getAttribute('data-f');
+      if (f !== 'name' && f !== 'model' && f !== 'key' && f !== 'base') return;
+      var i = +row.getAttribute('data-i');
+      cfgs[i][f] = f === 'name' ? e.target.value.slice(0, 18) : e.target.value;
+      saveCfg(); applyCfg();
+    });
+    elCfg.addEventListener('click', function (e) {
+      if (!e.target.classList.contains('tank-test')) return;
+      var row = e.target.closest('.tank-cfg-row'); if (!row) return;
+      var c = cfgs[+row.getAttribute('data-i')];
+      if (!c.key) { e.target.textContent = '先填 Key'; return; }
+      if (!c.base || !c.model) { e.target.textContent = '缺地址/模型'; return; }
+      e.target.textContent = '测试中';
+      var url = String(c.base || '').replace(/\/+$/, '') + '/chat/completions';
+      fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + c.key },
+        body: JSON.stringify({ model: c.model, messages: [{ role: 'user', content: '回复 ok' }], max_tokens: 2 })
+      }).then(function (r) { e.target.textContent = r.ok ? '通' : errText(r.status); })
+        .catch(function () { e.target.textContent = '失败'; });
+    });
+  }
+  if (btnStart) btnStart.addEventListener('click', start);
+  if (btnReset) btnReset.addEventListener('click', function () {
+    running = false; if (btnStart) { btnStart.textContent = '开始对战'; btnStart.classList.remove('is-on'); }
+    if (elPhase) elPhase.textContent = '待开赛';
+    buildTanks();
+  });
+  if (btnClear) btnClear.addEventListener('click', function () {
+    cfgs.forEach(function (c) { c.key = ''; }); saveCfg(); renderCfg(); applyCfg();
+    if (elNote) elNote.textContent = '密钥已从本机清除，所有坦克回到本地权重策略。';
+  });
+  if (selInt) selInt.addEventListener('change', function () {
+    interval = +selInt.value || 2500;
+    if (elNote) elNote.textContent = '模型决策间隔改成 ' + (interval / 1000) + ' 秒：越长越省你自己的 token。';
+  });
+
+  /* ==================== 训练：CEM 在模拟混战里学 8 个权重 ==================== */
+  var chart = document.getElementById('tank-chart');
+  var elW = document.getElementById('tank-weights');
+  var elSeat = document.getElementById('tank-seat');
+  var btnTrain = document.getElementById('tank-train');
+  var btnHand = document.getElementById('tank-hand');
+  var chkUse = document.getElementById('tank-usew');
+  var elTag = document.getElementById('tk-curve-tag');
+  var elBase = document.getElementById('tk-base');
+  var elWTag = document.getElementById('tk-wtag');
+  var elTLog = document.getElementById('tank-train-ledger');
+
+  var POP = 10, ELITE = 3, GENS = 10, SEEDS = 5, SIM_LIMIT = 35, CLIP = 3.5;
+  var SIG0 = [0.45, 0.45, 0.45, 0.45, 0.35, 0.6, 0.4, 0.45, 0.004];
+  var GEN_BASE = [211, 337, 461, 587, 719, 857];
+  var VAL_BASE = [911, 1033, 1151, 1277, 1399, 1511, 1637, 1759];
+
+  var tRunning = false, tGen = 0, tHist = [], tArchW = null, tArchF = -1e9, tMean = HAND.slice(), tSigma = SIG0.slice();
+  var tJobs = [], tPop = [], tSeat = 0, tOpp = [], tGenSeeds = [], tHandFit = 0, tVal = null;
+
+  /* 一局无渲染混战：物理常量与页面上完全一致，只有随机数换成固定种子（步长 1/30 提速） */
+  function simOne(ws, seed, limit) {
+    limit = limit || SIM_LIMIT;
+    var rnd = mulberry32(seed), dt = 1 / 30;
+    var ts = [], bl = [], i;
+    for (i = 0; i < ws.length; i++) {
+      var sp = SPAWN[i];
+      ts.push({ i: i, w: ws[i], x: sp.x, y: sp.y, a: sp.a, hp: HP, alive: true, cool: 0,
+        kills: 0, hits: 0, taken: 0, vx: 0, vy: 0 });
+    }
+    var elapsed = 0;
+    while (elapsed < limit) {
+      elapsed += dt;
+      for (i = 0; i < ts.length; i++) {
+        var tk = ts[i];
+        if (!tk.alive) continue;
+        var a = act(tk, ts, bl, tk.w);
+        tk.a += a.s * TURN * dt;
+        var sl = SPEED * a.m * dt;
+        var nx = tk.x + Math.cos(tk.a) * sl, ny = tk.y + Math.sin(tk.a) * sl, ox = tk.x, oy = tk.y;
+        if (!blockedAt(nx, ny, tk, ts)) { tk.x = nx; tk.y = ny; }
+        else {
+          if (!blockedAt(nx, tk.y, tk, ts)) tk.x = nx;
+          if (!blockedAt(tk.x, ny, tk, ts)) tk.y = ny;
+        }
+        tk.vx = (tk.x - ox) / dt; tk.vy = (tk.y - oy) / dt;
+        tk.cool -= dt;
+        if (a.fire && tk.cool <= 0) {
+          tk.cool = COOL;
+          var ang = tk.a + (rnd() - 0.5) * 2 * NOISE;
+          var bx = tk.x + Math.cos(tk.a) * 20, by = tk.y + Math.sin(tk.a) * 20;
+          bl.push({ x: bx, y: by, vx: Math.cos(ang) * BSPD, vy: Math.sin(ang) * BSPD, owner: tk.i, life: 2.2 });
         }
       }
-    }
-    for (var y2 = 0; y2 < MH; y2++) for (var x2 = 0; x2 < MW; x2++) {
-      var c = grid[y2][x2];
-      if (c === '.') {
-        ctx.fillStyle = '#E8E6F0';
-        ctx.beginPath(); ctx.arc(x2 * CELL + CELL / 2, y2 * CELL + CELL / 2, 2, 0, Math.PI * 2); ctx.fill();
-      } else if (c === 'o') {
-        // 能量豆：外圈光晕 + 呼吸，和普通豆一眼能分开，玩家才知道自己吃的是什么
-        var ox = x2 * CELL + CELL / 2, oy = y2 * CELL + CELL / 2;
-        var ph = 0.5 + 0.5 * Math.sin(Date.now() / 260);
-        ctx.fillStyle = 'rgba(255,209,102,0.16)';
-        ctx.beginPath(); ctx.arc(ox, oy, 7 + ph * 2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#FFD166';
-        ctx.beginPath(); ctx.arc(ox, oy, 4.2 + ph * 1.5, 0, Math.PI * 2); ctx.fill();
+      for (var b = bl.length - 1; b >= 0; b--) {
+        var p = bl[b];
+        var opx = p.x, opy = p.y;
+        p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        var gone = p.life <= 0 || hitWall(p.x, p.y, 3);
+        if (!gone) {
+          for (var k = 0; k < ts.length; k++) {
+            var v = ts[k];
+            if (!v.alive || v.i === p.owner) continue;
+            if (segHit(opx, opy, p.x, p.y, v.x, v.y, HITR)) {
+              v.hp--; v.taken++; gone = true;
+              var own = ts[p.owner];
+              own.hits++;
+              if (v.hp <= 0) { v.alive = false; own.kills++; }
+              break;
+            }
+          }
+        }
+        if (gone) bl.splice(b, 1);
       }
+      var live = 0;
+      for (i = 0; i < ts.length; i++) if (ts[i].alive) live++;
+      if (live <= 1) break;
     }
-    // 幽灵
-    for (var i = 0; i < ghosts.length; i++) {
-      var g = ghosts[i], cx = g.x * CELL + CELL / 2, cy = g.y * CELL + CELL / 2;
-      var isScared = scared > 0;
-      var blink = isScared && scared <= 12 && (Math.floor(scared / 2) % 2 === 0);   // 最后 12 步闪：快醒了
-      ctx.globalAlpha = (isScared && g.eaten) ? 0.3 : 1;      // 已被吃掉的先虚着，别像「凭空消失」
-      ctx.fillStyle = isScared ? (blink ? '#EDEAFF' : '#3D6FA8') : g.color;
-      ctx.beginPath();
-      ctx.arc(cx, cy - 1, CELL * 0.36, Math.PI, 0);
-      ctx.lineTo(cx + CELL * 0.36, cy + CELL * 0.32);
-      ctx.lineTo(cx, cy + CELL * 0.2);
-      ctx.lineTo(cx - CELL * 0.36, cy + CELL * 0.32);
-      ctx.closePath(); ctx.fill();
-      ctx.fillStyle = isScared ? '#DCE7FF' : '#12111B';
-      ctx.beginPath(); ctx.arc(cx - 3, cy - 3, 1.8, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(cx + 3, cy - 3, 1.8, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
+    var win = -1;
+    for (i = 0; i < ts.length; i++) if (ts[i].alive) win = i;
+    return { time: elapsed, tanks: ts, winner: win };
+  }
+
+  function makeSeeds(base, gen) {
+    var out = [];
+    for (var i = 0; i < SEEDS; i++) out.push({ seed: base[i] + gen * 7919, spawnOff: (i + gen) % SEATS });
+    return out;
+  }
+  function oppWeights(seat) {
+    var o = [];
+    for (var i = 0; i < TW.length; i++) if (i !== seat) o.push(TW[i]);
+    return o;
+  }
+  function evalSeat(w, opps, seeds, limit) {
+    var fit = 0, hits = 0, taken = 0, wins = 0, kills = 0, n = seeds.length, s, q, oi;
+    for (s = 0; s < n; s++) {
+      var sd = seeds[s], ci = sd.spawnOff % SEATS, ws = [];
+      oi = 0;
+      for (q = 0; q < SEATS; q++) {
+        if (q === ci) ws.push(w);
+        else { ws.push(opps[oi % opps.length]); oi++; }
+      }
+      var r = simOne(ws, sd.seed, limit);
+      var me = r.tanks[ci];
+      fit += me.kills * 14 + me.hits * 3.2 - me.taken * 2.4 + (me.alive ? 6 : 0) + (r.winner === ci ? 12 : 0);
+      hits += me.hits; taken += me.taken; wins += r.winner === ci ? 1 : 0; kills += me.kills;
     }
-    // 吃豆人
-    var px = pac.x * CELL + CELL / 2, py = pac.y * CELL + CELL / 2;
-    var mouth = 0.28 * Math.PI;
-    var ang = [-Math.PI / 2, 0, Math.PI / 2, Math.PI][dir];
-    ctx.fillStyle = '#FFD166';
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.arc(px, py, CELL * 0.4, ang + mouth, ang - mouth + Math.PI * 2);
-    ctx.closePath(); ctx.fill();
-
-    if (scared > 0) {                             // 受惊条压在最下面那行墙上，不挡豆
-      ctx.fillStyle = 'rgba(61,111,168,0.9)';
-      ctx.fillRect(0, cv.height - CELL, cv.width, CELL);
-      ctx.fillStyle = '#EAF2FF';
-      ctx.font = '600 11px system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('能量豆发威 · 幽灵受惊还剩 ' + scared + ' 步 · 撞上去 +200', cv.width / 2, cv.height - CELL / 2);
+    return { fit: fit / n, hits: hits / n, taken: taken / n, wins: wins / n, kills: kills / n };
+  }
+  function seatTag(seat) {
+    var w = TW[seat];
+    for (var i = 0; i < HAND.length; i++) if (Math.abs(w[i] - HAND[i]) > 1e-9) return '已训练';
+    return '手写值';
+  }
+  function paintTWeights(w, tag) {
+    if (elW) {
+      elW.innerHTML = FNAMES.map(function (nm, i) {
+        var v = w[i], pct = Math.min(50, Math.abs(v) / 3.5 * 50);
+        return '<div class="lw-row' + (Math.abs(v) >= 1 ? ' is-hot' : '') + '"><span>' + nm + '</span>' +
+          '<div class="lw-bar"><i style="' + (v >= 0
+            ? 'left:50%;width:' + pct + '%;background:#7BD88F;'
+            : 'right:50%;width:' + pct + '%;background:#FF8A7A;') + '"></i></div>' +
+          '<b>' + (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(2) + '</b></div>';
+      }).join('');
     }
+    if (elWTag) elWTag.textContent = tag + ' · 开火阈值 ' + w[8].toFixed(3);
   }
-
-  function hud() {
-    if (elScore) elScore.textContent = score;
-    if (elLeft) elLeft.textContent = left;
-    if (elDeaths) elDeaths.textContent = deaths;
-    if (elMine) elMine.textContent = minePlayed ? myBest + ' 分' : '—';
-    if (elGen) elGen.textContent = gen + ' / ' + GENS;
+  function tlog(title, rows) {
+    if (!elTLog) return;
+    var html = '<div class="ledger-title">' + esc(title) + '</div>';
+    rows.forEach(function (r) {
+      html += '<div class="ledger-row is-pos"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>';
+    });
+    elTLog.innerHTML = html;
   }
-  function nf(v, d) { return (v >= 0 ? '+' : '') + v.toFixed(d); }
-  function ledger(c) {
-    if (!elLedger || !c.rows.length) return;
-    var names = ['近豆', '避幽灵', '能量豆', '开阔', '非死路'];
-    var html = '<div class="ledger-title">它此刻权衡的 5 项 · 选第 ' + (c.a + 1) + ' 个方向</div>';
-    for (var i = 0; i < names.length; i++) {
-      html += '<div class="ledger-row"><span>' + names[i] + ' × ' + nf(PW[i], 2) + '</span><b>' + nf(PW[i] * c.f[i], 2) + '</b></div>';
-    }
-    elLedger.innerHTML = html;
-  }
-
-  function stopLoop() {                     // 换人 / 重开时掐断场上所有计时链
-    run++;
-    if (timer) { clearTimeout(timer); timer = null; }
-  }
-  function tick() {
-    timer = null;
-    if (over || !aiOn) return;
-    var me = run;
-    var c = choose(PW);
-    if (c.a < 0) { over = true; draw(); hud(); overText(false); autoRestart(); return; }
-    ledger(c);
-    movePac(c.a);
-    if (scared > 0) scared--;
-    moveGhosts();
-    steps++;
-    var win = false;
-    if (collide()) { over = true; deaths++; }
-    else if (left <= 0) { over = true; win = true; }
-    draw(); hud();
-    if (over) { overText(win); if (aiOn) autoRestart(); return; }
-    if (me === run) timer = window.setTimeout(tick, 118);
-  }
-  function startLoop() {
-    if (timer || over || !aiOn) return;
-    tick();
-  }
-  function autoRestart() {                   // AI 死后停两秒，自己再来一局，像演示循环
-    window.setTimeout(function () { if (aiOn && over) reset(); }, 2200);
-  }
-
-  /* ---- 我来玩：方向键给方向，撞墙才停，幽灵照旧追 ---- */
-  var DIRNAME = ['上', '右', '下', '左'];
-  function overText(win) {
-    ctx.fillStyle = 'rgba(18,17,27,0.84)';
-    ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#E8E6F0';
-    ctx.font = '600 15px system-ui, -apple-system, "Segoe UI", sans-serif';
-    ctx.fillText(aiOn ? (win ? '它把豆吃完了' : '它被抓了') : (win ? '豆吃完了' : '被抓住了'), cv.width / 2, cv.height / 2 - 26);
-    ctx.fillStyle = '#FFD166';
-    ctx.font = '500 24px "SFMono-Regular", Consolas, monospace';
-    ctx.fillText(score + ' 分', cv.width / 2, cv.height / 2 + 4);
-    ctx.fillStyle = 'rgba(232,230,240,0.6)';
-    ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
-    ctx.fillText(aiOn ? '马上自动重开 · 点「我来玩」可以自己下场' : '空格或点一下迷宫，再来一局', cv.width / 2, cv.height / 2 + 36);
-  }
-  function ledgerMine() {
-    if (!elLedger) return;
-    var c = choose(PW);
-    var agree = c.a === dir;
-    var html = '<div class="ledger-title">你在玩 · 它这一刻会怎么走</div>';
-    html += '<div class="ledger-row"><span>你按着</span><b>往' + DIRNAME[dir] + '</b></div>';
-    html += '<div class="ledger-row"><span>它（当前权重）会选</span><b>' + (c.a >= 0 ? '往' + DIRNAME[c.a] : '无路可走') + '</b></div>';
-    html += '<div class="ledger-row"><span>幽灵状态</span><b>' + (scared > 0 ? '受惊 ' + scared + ' 步' : '在追你') + '</b></div>';
-    html += '<div class="ledger-total"><span>' + (agree ? '这一格你们俩想到一块了' : '这一格你们俩选的不是同一个方向') + '</span><b>' + (agree ? '✓' : '≠') + '</b></div>';
-    elLedger.innerHTML = html;
-  }
-  function manualTick() {
-    timer = null;
-    if (over || aiOn || !armed) return;
-    var me = run;
-    if (wantDir !== null) {
-      var wx = pac.x + DIRS[wantDir][0], wy = pac.y + DIRS[wantDir][1];
-      if (!isWall(wx, wy)) { dir = wantDir; wantDir = null; }   // 转不过去就等下一个路口
-    }
-    var nx = pac.x + DIRS[dir][0], ny = pac.y + DIRS[dir][1];
-    if (!isWall(nx, ny)) movePac(dir);
-    if (scared > 0) scared--;
-    moveGhosts();
-    steps++;
-    var win = false;
-    if (collide()) { over = true; deaths++; }
-    else if (left <= 0) { over = true; win = true; }
-    if (over) { myBest = Math.max(myBest, score); minePlayed = true; }
-    draw(); hud(); ledgerMine();
-    if (over) overText(win);
-    else if (me === run) timer = window.setTimeout(manualTick, 118);
-  }
-  function startManual() {
-    if (timer) return;
-    if (over || aiOn || !armed) return;
-    manualTick();
-  }
-  function turnTo(k) {
-    if (over) reset();
-    if (aiOn || over) return;
-    wantDir = k;
-    armed = true;
-    if (!timer) startManual();
-  }
-  function setAI(on) {
-    aiOn = !!on;
-    if (btnAI) {
-      btnAI.textContent = aiOn ? 'AI 接管：开' : '我来玩';
-      btnAI.classList.toggle('is-on', aiOn);
-    }
-    reset();                        // 换人就从同一个开局重打一局，成绩才可比
-  }
-
-  function clearLedger() {
-    if (elLedger) elLedger.innerHTML = '<div class="ledger-title">它此刻权衡的 5 项</div><div class="ledger-row"><span>等待开局…</span><b>—</b></div>';
-  }
-
-  function readyTextPac() {
-    ctx.fillStyle = 'rgba(18,17,27,0.74)';
-    ctx.fillRect(0, 0, cv.width, cv.height);
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#E8E6F0';
-    ctx.font = '600 15px system-ui, -apple-system, "Segoe UI", sans-serif';
-    ctx.fillText('按方向键开始', cv.width / 2, cv.height / 2 - 14);
-    ctx.fillStyle = 'rgba(232,230,240,0.55)';
-    ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
-    ctx.fillText('三只幽灵在路口等你 · 空格重开', cv.width / 2, cv.height / 2 + 14);
-  }
-
-  function reset() {
-    stopLoop();
-    newGame();
-    wantDir = null;
-    draw(); hud();
-    clearLedger();
-    if (aiOn) { armed = true; startLoop(); }
-    else { armed = false; ledgerMine(); readyTextPac(); }
-  }
-
-  /* ---- 曲线 ---- */
-  function chartFrame() {
-    var cssW = chart.clientWidth || 560;
-    var cssH = Math.round(Math.max(130, Math.min(210, cssW * 0.3)));
+  function drawTChart() {
+    if (!chart) return;
+    var cssW = chart.clientWidth || 460;
+    var cssH = Math.round(Math.max(140, Math.min(200, cssW * 0.34)));
     var dpr = Math.min(2, window.devicePixelRatio || 1);
-    chart.width = Math.round(cssW * dpr);
-    chart.height = Math.round(cssH * dpr);
+    chart.width = Math.round(cssW * dpr); chart.height = Math.round(cssH * dpr);
     chart.style.height = cssH + 'px';
     var g = chart.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return { g: g, w: cssW, h: cssH };
-  }
-  function drawChart() {
-    if (!chart) return;
-    var f = chartFrame(), g = f.g, Wp = f.w, Hp = f.h;
-    g.fillStyle = '#12111B'; g.fillRect(0, 0, Wp, Hp);
-    var padL = 34, padR = 10, padT = 12, padB = 18;
-    var peak2 = 200;
-    for (var i = 0; i < hist.length; i++) peak2 = Math.max(peak2, hist[i].best, hist[i].avg);
-    var steps2 = [50, 100, 250, 500, 1000, 1500, 2500, 5000];
-    var maxY = 2000;
-    for (var sj = 0; sj < steps2.length; sj++) { if (steps2[sj] * 4 >= peak2) { maxY = steps2[sj] * 4; break; } }
-    var xAt = function (i) { return padL + (Wp - padL - padR) * (GENS <= 1 ? 0 : i / (GENS - 1)); };
-    var yAt = function (v) { return Hp - padB - (Hp - padT - padB) * Math.min(1, v / maxY); };
+    g.fillStyle = '#12111B'; g.fillRect(0, 0, cssW, cssH);
+    var padL = 34, padR = 10, padT = 12, padB = 18, i;
+    var peak = 50;
+    for (i = 0; i < tHist.length; i++) peak = Math.max(peak, tHist[i].best, tHist[i].avg);
+    peak = Math.max(peak, tHandFit);
+    var maxY = Math.max(40, Math.ceil(peak * 1.12 / 20) * 20);
+    var xAt = function (j) { return padL + (cssW - padL - padR) * (GENS <= 1 ? 0 : j / (GENS - 1)); };
+    var yAt = function (v) { return cssH - padB - (cssH - padT - padB) * clamp(v / maxY, 0, 1); };
     g.strokeStyle = 'rgba(255,255,255,0.08)'; g.lineWidth = 1;
     for (var r = 0; r <= 4; r++) {
-      var yy = padT + (Hp - padT - padB) * r / 4;
-      g.beginPath(); g.moveTo(padL, yy); g.lineTo(Wp - padR, yy); g.stroke();
+      var yy = padT + (cssH - padT - padB) * r / 4;
+      g.beginPath(); g.moveTo(padL, yy); g.lineTo(cssW - padR, yy); g.stroke();
     }
     g.fillStyle = 'rgba(171,168,188,0.9)';
     g.font = '9px "SFMono-Regular", Consolas, monospace';
     g.textAlign = 'right'; g.textBaseline = 'middle';
-    for (var q = 0; q <= 4; q++) g.fillText(Math.round(maxY * (4 - q) / 4), padL - 5, padT + (Hp - padT - padB) * q / 4);
-    // 手写基线
-    g.save();
-    g.strokeStyle = 'rgba(138,135,160,0.75)';
-    g.setLineDash([4, 4]);
-    g.beginPath(); g.moveTo(padL, yAt(baseScore)); g.lineTo(Wp - padR, yAt(baseScore)); g.stroke();
-    g.restore();
-    g.textAlign = 'left'; g.textBaseline = 'bottom';
-    g.fillStyle = 'rgba(171,168,188,0.95)';
-    g.fillText('手写基线 ' + baseScore, padL + 4, yAt(baseScore) - 3);
-    if (hist.length > 1) {
-      var drawLine = function (key, color) {
+    for (var q = 0; q <= 4; q++) g.fillText(Math.round(maxY * (4 - q) / 4), padL - 5, padT + (cssH - padT - padB) * q / 4);
+    if (tHandFit > 0) {
+      g.save();
+      g.strokeStyle = 'rgba(138,135,160,0.8)';
+      g.setLineDash([4, 4]);
+      g.beginPath(); g.moveTo(padL, yAt(tHandFit)); g.lineTo(cssW - padR, yAt(tHandFit)); g.stroke();
+      g.restore();
+      g.textAlign = 'right'; g.textBaseline = 'top';
+      g.fillStyle = 'rgba(171,168,188,0.95)';
+      g.fillText('手写 ' + tHandFit.toFixed(0), cssW - padR - 4, yAt(tHandFit) + 3);
+    }
+    if (tHist.length > 1) {
+      var line = function (key, color) {
         g.strokeStyle = color; g.lineWidth = 1.6; g.beginPath();
-        for (var i2 = 0; i2 < hist.length; i2++) {
-          var px = xAt(i2), py = yAt(hist[i2][key]);
-          if (i2 === 0) g.moveTo(px, py); else g.lineTo(px, py);
+        for (var j = 0; j < tHist.length; j++) {
+          var px = xAt(j), py = yAt(tHist[j][key]);
+          if (j === 0) g.moveTo(px, py); else g.lineTo(px, py);
         }
         g.stroke();
       };
-      drawLine('avg', 'rgba(95,201,222,0.85)');
-      drawLine('best', 'rgba(155,140,255,1)');
+      line('avg', 'rgba(95,201,222,0.85)');
+      line('best', 'rgba(155,140,255,1)');
     }
     g.textAlign = 'left'; g.textBaseline = 'top';
     g.fillStyle = 'rgba(171,168,188,0.9)';
-    g.fillText('0 代', padL, Hp - padB + 5);
+    g.fillText('0 代', padL, cssH - padB + 5);
     g.textAlign = 'right';
-    g.fillText(GENS + ' 代', Wp - padR, Hp - padB + 5);
+    g.fillText(GENS + ' 代', cssW - padR, cssH - padB + 5);
   }
 
-  /* ---- 模拟（训练用，不渲染） ---- */
-  function simulate(wt, seed, cap) {
-    var saveGrid = grid, savePac = pac, saveGhosts = ghosts, saveScore = score, saveScared = scared, saveLeft = left, saveSteps = steps;
-    var g2 = [];
-    for (var y = 0; y < MH; y++) {
-      g2[y] = [];
-      for (var x = 0; x < MW; x++) g2[y][x] = MAP[y][x];
-    }
-    var p2 = { x: 3, y: 11 };
-    var gh2 = [
-      { x: 1, y: 5, hx: 1, hy: 5, eaten: false, color: '#FF8A7A', px: -1, py: -1 },
-      { x: 13, y: 5, hx: 13, hy: 5, eaten: false, color: '#9B8CFF', px: -1, py: -1 },
-      { x: 7, y: 3, hx: 7, hy: 3, eaten: false, color: '#5FC9DE', px: -1, py: -1 }
-    ];
-    var sc = 0, scd = 0, lf = 0, st = 0, dir2 = 1;
-    for (var y3 = 0; y3 < MH; y3++) for (var x3 = 0; x3 < MW; x3++) {
-      if (g2[y3][x3] === '.' || g2[y3][x3] === 'o') lf++;
-    }
-
-    // 局部版的场计算，避免污染实时状态
-    function isW(x, y) { return x < 0 || y < 0 || x >= MW || y >= MH || MAP[y][x] === '#'; }
-    function bfsFrom(sx, sy, blocked) {
-      var d = new Int32Array(MW * MH).fill(-1), q = [sy * MW + sx];
-      d[sy * MW + sx] = 0;
-      for (var i = 0; i < q.length; i++) {
-        var cur = q[i], cx = cur % MW, cy = (cur / MW) | 0;
-        for (var k = 0; k < 4; k++) {
-          var nx = cx + DIRS[k][0], ny = cy + DIRS[k][1];
-          if (isW(nx, ny)) continue;
-          if (blocked && blocked[ny * MW + nx]) continue;
-          var id = ny * MW + nx;
-          if (d[id] >= 0) continue;
-          d[id] = d[cur] + 1; q.push(id);
+  function startGen() {
+    tGenSeeds = makeSeeds(GEN_BASE, tGen);
+    tPop = []; tJobs = [];
+    var p, k, s;
+    for (p = 0; p < POP; p++) {
+      var w;
+      if (p === 0) w = tMean.slice();
+      else {
+        w = [];
+        for (k = 0; k < HAND.length; k++) {
+          var v = tMean[k] + tSigma[k] * gauss();
+          w.push(k === 8 ? clamp(v, 0.97, 0.9995) : clamp(v, -CLIP, CLIP));
         }
       }
-      return d;
+      tPop.push({ w: w, fit: 0, hits: 0, taken: 0, wins: 0, kills: 0 });
+      for (s = 0; s < SEEDS; s++) tJobs.push({ p: p, w: w, sd: tGenSeeds[s] });
     }
-    function pField() {
-      var d = new Int32Array(MW * MH).fill(-1), q = [];
-      for (var y4 = 0; y4 < MH; y4++) for (var x4 = 0; x4 < MW; x4++) {
-        if (g2[y4][x4] === '.' || g2[y4][x4] === 'o') { d[y4 * MW + x4] = 0; q.push(y4 * MW + x4); }
+    pump();
+  }
+  function pump() {
+    if (!tRunning) return;
+    var t0 = performance.now(), did = 0, job, c, ci, ws, q, oi, r, me;
+    while (tJobs.length && (performance.now() - t0 < 12 || did === 0)) {
+      job = tJobs.shift();
+      c = tPop[job.p];
+      ci = job.sd.spawnOff % SEATS;
+      ws = []; oi = 0;
+      for (q = 0; q < SEATS; q++) {
+        if (q === ci) ws.push(job.w);
+        else { ws.push(tOpp[oi % tOpp.length]); oi++; }
       }
-      for (var i2 = 0; i2 < q.length; i2++) {
-        var cur2 = q[i2], cx2 = cur2 % MW, cy2 = (cur2 / MW) | 0;
-        for (var k2 = 0; k2 < 4; k2++) {
-          var nx2 = cx2 + DIRS[k2][0], ny2 = cy2 + DIRS[k2][1];
-          if (isW(nx2, ny2)) continue;
-          var id2 = ny2 * MW + nx2;
-          if (d[id2] >= 0) continue;
-          d[id2] = d[cur2] + 1; q.push(id2);
-        }
-      }
-      return d;
+      r = simOne(ws, job.sd.seed);
+      me = r.tanks[ci];
+      c.fit += me.kills * 14 + me.hits * 3.2 - me.taken * 2.4 + (me.alive ? 6 : 0) + (r.winner === ci ? 12 : 0);
+      c.hits += me.hits; c.taken += me.taken; c.wins += r.winner === ci ? 1 : 0; c.kills += me.kills;
+      did++;
     }
-
-    while (st < cap && lf > 0) {
-      st++;
-      var pf2 = pField();
-      var gd2 = [];
-      for (var gi = 0; gi < gh2.length; gi++) gd2.push(bfsFrom(gh2[gi].x, gh2[gi].y));
-      var bA = -1, bS = -1e9;
-      for (var a = 0; a < 4; a++) {
-        var nx3 = p2.x + DIRS[a][0], ny3 = p2.y + DIRS[a][1];
-        if (isW(nx3, ny3)) continue;
-        var id3 = ny3 * MW + nx3;
-        var dp3 = pf2[id3]; if (dp3 < 0) dp3 = 60;
-        var th = 0;
-        for (var gj = 0; gj < gd2.length; gj++) {
-          var dg2 = gd2[gj][id3]; if (dg2 < 0) dg2 = 40;
-          var tt = scd > 0 ? -8 / (1 + dg2) : 8 / (1 + dg2);
-          if (tt > th) th = tt;
-        }
-        var kind2 = g2[ny3][nx3];
-        var op = 0;
-        for (var b2 = 0; b2 < 4; b2++) if (!isW(nx3 + DIRS[b2][0], ny3 + DIRS[b2][1])) op++;
-        var ff = [-dp3, -th, kind2 === 'o' ? 1 : 0, op / 3, op <= 1 ? -1 : 0];
-        var ss = wt[0] * ff[0] + wt[1] * ff[1] + wt[2] * ff[2] + wt[3] * ff[3] + wt[4] * ff[4];
-        if (ss > bS) { bS = ss; bA = a; }
-      }
-      if (bA < 0) break;
-      p2.x += DIRS[bA][0]; p2.y += DIRS[bA][1]; dir2 = bA;
-      var cc = g2[p2.y][p2.x];
-      if (cc === '.' || cc === 'o') {
-        sc += cc === 'o' ? 50 : 10;
-        if (cc === 'o') { scd = 40; for (var ge = 0; ge < gh2.length; ge++) gh2[ge].eaten = false; }
-        g2[p2.y][p2.x] = ' '; lf--;
-      }
-      if (scd > 0) scd--;
-
-      var dpField = bfsFrom(p2.x, p2.y);
-      for (var gk = 0; gk < gh2.length; gk++) {
-        var gg = gh2[gk];
-        var bx = gg.x, by = gg.y;
-        if (scd > 0) {
-          var opts2 = [], a5;
-          for (a5 = 0; a5 < 4; a5++) {
-            var ox2 = gg.x + DIRS[a5][0], oy2 = gg.y + DIRS[a5][1];
-            if (isW(ox2, oy2) || (gg.px === ox2 && gg.py === oy2)) continue;
-            opts2.push(a5);
-          }
-          if (!opts2.length) {
-            for (a5 = 0; a5 < 4; a5++) {
-              if (!isW(gg.x + DIRS[a5][0], gg.y + DIRS[a5][1])) opts2.push(a5);
-            }
-          }
-          if (opts2.length) {
-            var pick2 = opts2[(gg.x * 7 + gg.y * 13 + gk * 5 + st * 11) % opts2.length];
-            bx = gg.x + DIRS[pick2][0]; by = gg.y + DIRS[pick2][1];
-          }
-        } else {
-          var tgx = p2.x, tgy = p2.y;
-          if (gk === 1) { tgx = p2.x + DIRS[dir2][0] * 2; tgy = p2.y + DIRS[dir2][1] * 2; }
-          else if (gk === 2) {
-            var sd2 = (dir2 + 1) % 4;
-            tgx = p2.x + DIRS[sd2][0] * 2; tgy = p2.y + DIRS[sd2][1] * 2;
-          }
-          if (isW(tgx, tgy)) {                     // 目标落墙里就退一格，再不行只能盯人
-            if (gk === 2) { var sd3 = (dir2 + 3) % 4; tgx = p2.x + DIRS[sd3][0]; tgy = p2.y + DIRS[sd3][1]; }
-            else if (gk === 1) { tgx = p2.x + DIRS[dir2][0]; tgy = p2.y + DIRS[dir2][1]; }
-          }
-          if (isW(tgx, tgy)) { tgx = p2.x; tgy = p2.y; }
-          var occ2 = new Uint8Array(MW * MH);
-          for (var ko = 0; ko < gh2.length; ko++) {
-            if (ko !== gk) occ2[gh2[ko].y * MW + gh2[ko].x] = 1;
-          }
-          var fld2 = bfsFrom(tgx, tgy, occ2);
-          if (fld2[gg.y * MW + gg.x] < 0) fld2 = bfsFrom(tgx, tgy);
-          var bBest = -1e9;
-          for (var a3 = 0; a3 < 4; a3++) {
-            var nx4 = gg.x + DIRS[a3][0], ny4 = gg.y + DIRS[a3][1];
-            if (isW(nx4, ny4)) continue;
-            var dd4 = fld2[ny4 * MW + nx4];
-            if (dd4 < 0) continue;
-            var vv = -dd4 * 10 - ((gg.px === nx4 && gg.py === ny4) ? 1 : 0);
-            if (vv > bBest) { bBest = vv; bx = nx4; by = ny4; }
-          }
-        }
-        gg.px = gg.x; gg.py = gg.y;
-        gg.x = bx; gg.y = by;
-      }
-      for (var gm = 0; gm < gh2.length; gm++) {
-        if (gh2[gm].x === p2.x && gh2[gm].y === p2.y) {
-          if (scd > 0) {
-            if (!gh2[gm].eaten) { sc += 200; gh2[gm].eaten = true; }
-            gh2[gm].x = gh2[gm].hx; gh2[gm].y = gh2[gm].hy;
-            gh2[gm].px = -1; gh2[gm].py = -1;
-          } else return sc;
-        }
+    if (tJobs.length) { window.setTimeout(pump, 0); return; }
+    finishGen();
+  }
+  function finishGen() {
+    var i, p;
+    for (p = 0; p < POP; p++) {
+      var c = tPop[p];
+      c.fit /= SEEDS; c.hits /= SEEDS; c.taken /= SEEDS; c.wins /= SEEDS; c.kills /= SEEDS;
+    }
+    tPop.sort(function (a, b) { return b.fit - a.fit; });
+    if (tPop[0].fit > tArchF) { tArchF = tPop[0].fit; tArchW = tPop[0].w.slice(); }
+    var avg = 0;
+    for (p = 0; p < POP; p++) avg += tPop[p].fit;
+    avg /= POP;
+    tHist.push({ best: tPop[0].fit, avg: avg });
+    tGen++;
+    var elite = tPop.slice(0, ELITE);
+    for (var k = 0; k < HAND.length; k++) {
+      var m = 0, v = 0;
+      for (i = 0; i < ELITE; i++) m += elite[i].w[k];
+      m /= ELITE;
+      for (i = 0; i < ELITE; i++) v += (elite[i].w[k] - m) * (elite[i].w[k] - m);
+      v /= ELITE;
+      if (k === 8) {
+        tMean[k] = clamp(m, 0.97, 0.9995);
+        tSigma[k] = clamp(Math.sqrt(v) * 1.1, 0.0015, 0.03);
+      } else {
+        tMean[k] = clamp(m, -CLIP, CLIP);
+        tSigma[k] = clamp(Math.sqrt(v) * 1.1, 0.12, 1.6);
       }
     }
-    return sc;
+    drawTChart();
+    if (elTag) elTag.textContent = '第 ' + tGen + ' 代 · 最佳 ' + tPop[0].fit.toFixed(0);
+    paintTWeights(tMean, '第 ' + tGen + ' 代 · 均值');
+    tlog('训练日志 · 第 ' + tGen + ' / ' + GENS + ' 代', [
+      ['本代最佳适应度', tPop[0].fit.toFixed(1)],
+      ['种群均值', avg.toFixed(1)],
+      ['命中 / 被击中', tPop[0].hits.toFixed(1) + ' / ' + tPop[0].taken.toFixed(1)],
+      ['胜率', Math.round(tPop[0].wins * 100) + '%']
+    ]);
+    if (tGen >= GENS) { finishAll(); return; }
+    startGen();
   }
-
-  function gauss() {
-    var u = 0, v = 0;
-    while (!u) u = Math.random();
-    while (!v) v = Math.random();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-  }
-
-  function evalW(wt, seeds) {
-    var sum = 0;
-    for (var r = 0; r < seeds.length; r++) sum += simulate(wt, seeds[r], CAP);
-    return sum / seeds.length;
-  }
-
-  function trainGen() {
-    if (!baseSet) {
-      baseScore = Math.round(evalW(PW, [777001, 777002]));
-      baseSet = true;
-      drawChart();
+  function finishAll() {
+    tRunning = false;
+    var valSeeds = VAL_BASE.map(function (v, i) { return { seed: v, spawnOff: i % SEATS }; });
+    var evHand = evalSeat(HAND, tOpp, valSeeds, SIM_LIMIT);
+    var evMean = evalSeat(tMean, tOpp, valSeeds, SIM_LIMIT);
+    var evBest = evalSeat(tArchW || tMean, tOpp, valSeeds, SIM_LIMIT);
+    var pick = { w: HAND, src: 'hand', ev: evHand };
+    if (evMean.fit > pick.ev.fit) pick = { w: tMean, src: 'mean', ev: evMean };
+    if (evBest.fit > pick.ev.fit) pick = { w: tArchW, src: 'best', ev: evBest };
+    var fellBack = pick.src === 'hand';
+    tVal = pick;
+    if (!fellBack) { TW[tSeat] = pick.w.slice(); saveW(); }
+    paintTWeights(TW[tSeat], fellBack ? '退回手写' : '学到的值');
+    if (btnTrain) { btnTrain.disabled = false; btnTrain.textContent = '再训练一次'; }
+    if (btnHand) btnHand.disabled = false;
+    if (elTag) elTag.textContent = GENS + ' 代完成';
+    drawTChart();
+    tlog('训练完成 · 留出 8 局复核（对手：其他席位当前权重）', [
+      ['手写（留出 8 局）', evHand.fit.toFixed(1) + ' 分 / 命中 ' + evHand.hits.toFixed(1)],
+      ['种群均值（留出）', evMean.fit.toFixed(1) + ' 分 / 命中 ' + evMean.hits.toFixed(1)],
+      ['历史最佳（' + (pick.src === 'best' ? '已上台' : '未采用') + '）', evBest.fit.toFixed(1) + ' 分 / 命中 ' + evBest.hits.toFixed(1)],
+      ['上台后 被击中 / 胜率', pick.ev.taken.toFixed(1) + ' 次 / ' + Math.round(pick.ev.wins * 100) + '%']
+    ]);
+    if (elNote) {
+      elNote.textContent = fellBack
+        ? dispName(tSeat) + ' 这一轮没学出比手写更强的权重，保留原权重。换个席位或再点一次训练试试。'
+        : dispName(tSeat) + ' 训练完成：留出局 ' + pick.ev.fit.toFixed(0) + ' 分（手写 ' + evHand.fit.toFixed(0) + ' 分），新权重已装上。勾选「用训练权重上场」可让它顶替 API 出战。';
     }
-    var seeds = [];
-    for (var s = 0; s < ROUNDS; s++) seeds.push(5000 + gen * 17 + s * 91);
-    var cands = [], i, k;
-    for (i = 0; i < POP; i++) {
-      var wt = [];
-      for (k = 0; k < 5; k++) wt.push(mean[k] + sigma[k] * gauss());
-      cands.push({ w: wt, fit: evalW(wt, seeds) });
-    }
-    cands.sort(function (a, b) { return b.fit - a.fit; });
-    if (cands[0].fit > archFit) { archFit = cands[0].fit; archW = cands[0].w.slice(); }
-    if (cands[0].fit > bestSeen + 1e-6) { bestSeen = cands[0].fit; stale = 0; } else stale++;
-    var el = cands.slice(0, ELITE);
-    for (k = 0; k < 5; k++) {
-      var mu = 0;
-      for (i = 0; i < ELITE; i++) mu += el[i].w[k];
-      mu /= ELITE;
-      var sg = 0;
-      for (i = 0; i < ELITE; i++) sg += Math.pow(el[i].w[k] - mu, 2);
-      sg = Math.sqrt(sg / ELITE);
-      mean[k] = mu;
-      sigma[k] = Math.max(0.05, sg * 1.2);
-    }
-    if (stale >= 3) { for (var sr = 0; sr < 5; sr++) sigma[sr] = Math.min(2.6, sigma[sr] * 1.8); stale = 0; }
-    var avg = cands.reduce(function (a, c) { return a + c.fit; }, 0) / POP;
-    hist.push({ best: cands[0].fit, avg: avg });
-    gen++;
-    drawChart();
-    if (elTag) elTag.textContent = '第 ' + gen + ' 代';
-    if (elGen) elGen.textContent = gen + ' / ' + GENS;
-    if (elNote) elNote.textContent = '第 ' + gen + ' 代：最好的一组得 ' + cands[0].fit.toFixed(0) + ' 分（手写基线 ' + baseScore + '）。';
-    if (gen < GENS) {
-      window.setTimeout(trainGen, 0);
-    } else {
-      training = false;
-      PW = archW.slice();
-      if (btnTrain) { btnTrain.textContent = '再学 20 代'; btnTrain.classList.remove('is-on'); }
-      if (elTag) elTag.textContent = '收敛';
-      if (elNote) elNote.textContent = '学完了：最佳一组 ' + archFit.toFixed(0) + ' 分，手写基线 ' + baseScore + ' 分。权重 [' + archW.map(function (v) { return v.toFixed(2); }).join(', ') + ']。';
-      reset();
-    }
+    if (useWeights) updateLiveNote();
   }
-  function startTrain() {
-    if (training) return;
-    training = true; gen = 0; hist = [];
-    if (btnTrain) { btnTrain.textContent = '训练中…'; btnTrain.classList.add('is-on'); }
-    if (elTag) elTag.textContent = '第 0 代';
-    drawChart();
-    window.setTimeout(trainGen, 30);
+  function startTraining() {
+    if (tRunning) return;
+    tSeat = elSeat ? +elSeat.value : 0;
+    if (!(tSeat >= 0 && tSeat < SEATS)) tSeat = 0;
+    tRunning = true; tGen = 0; tHist = []; tArchW = null; tArchF = -1e9;
+    tMean = HAND.slice(); tSigma = SIG0.slice();
+    tOpp = oppWeights(tSeat);
+    tHandFit = evalSeat(HAND, tOpp, makeSeeds(GEN_BASE, 0), SIM_LIMIT).fit;
+    if (elBase) elBase.textContent = Math.round(tHandFit) + ' 分';
+    if (btnTrain) { btnTrain.disabled = true; btnTrain.textContent = '训练中…'; }
+    if (btnHand) btnHand.disabled = true;
+    if (elTag) elTag.textContent = '第 0 代 · 手写基线';
+    paintTWeights(tMean, '训练起始 · 手写值');
+    drawTChart();
+    tlog('训练 ' + dispName(tSeat) + ' 的本地大脑', [
+      ['对手', '另外 5 席当前权重'],
+      ['手写基线', tHandFit.toFixed(1) + ' 分'],
+      ['种群 / 代数', POP + ' 组 × ' + GENS + ' 代，每代换 ' + SEEDS + ' 个开局']
+    ]);
+    startGen();
   }
-
-  if (btnTrain) btnTrain.addEventListener('click', startTrain);
-  if (btnAI) btnAI.addEventListener('click', function () { setAI(!aiOn); });
-  if (btnReset) btnReset.addEventListener('click', reset);
-
-  var KEYMAP = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, w: 0, d: 1, s: 2, a: 3, W: 0, D: 1, S: 2, A: 3 };
-  function onKey(e) {
-    if (e.key === ' ' || e.key === 'Spacebar') {
-      if (aiOn || !over) return;
-      e.preventDefault(); reset(); return;
-    }
-    var k = KEYMAP[e.key];
-    if (k === undefined) return;
-    e.preventDefault();
-    if (aiOn) setAI(false);            // 按方向键即接管
-    turnTo(k);
+  function paintSeat() {
+    tSeat = elSeat ? +elSeat.value : 0;
+    paintTWeights(TW[tSeat] || HAND, seatTag(tSeat));
   }
-  cv.addEventListener('keydown', function (e) {
-    if (!aiOn) onKey(e);
+  if (elSeat) {
+    elSeat.innerHTML = cfgs.map(function (c, i) {
+      return '<option value="' + i + '">' + esc(dispName(i)) + '</option>';
+    }).join('');
+    elSeat.addEventListener('change', paintSeat);
+  }
+  if (btnTrain) btnTrain.addEventListener('click', startTraining);
+  if (btnHand) btnHand.addEventListener('click', function () {
+    if (tRunning) return;
+    var s = elSeat ? +elSeat.value : 0;
+    TW[s] = HAND.slice(); saveW(); paintSeat();
+    tlog('已恢复手写权重', [['席位', dispName(s)], ['权重', '回到 Dellacherie 风格的 8 项手写值']]);
   });
-  cv.addEventListener('click', function () {
-    cv.focus({ preventScroll: true });
-    if (aiOn) setAI(false);
-    else if (over) reset();
+  if (chkUse) chkUse.addEventListener('change', function () {
+    useWeights = chkUse.checked;
+    applyCfg();
   });
-  document.addEventListener('keydown', function (e) {
-    if (aiOn || !hover || document.activeElement === cv) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var t = e.target && e.target.tagName;
-    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
-    onKey(e);
-  });
-  if (card) {
-    card.addEventListener('pointerenter', function () { hover = true; });
-    card.addEventListener('pointerleave', function () { hover = false; });
-  }
-  if (dpad) {
-    Array.prototype.forEach.call(dpad.querySelectorAll('button'), function (b) {
-      b.addEventListener('click', function () {
-        cv.focus({ preventScroll: true });
-        if (aiOn) setAI(false);
-        turnTo(parseInt(b.getAttribute('data-dir'), 10));
-      });
-    });
-  }
 
-  /* 调试 / 自测钩子：查看当前对局状态 */
-  window.__pacState = function () {
-    return { aiOn: aiOn, over: over, steps: steps, score: score, best: myBest, left: left, deaths: deaths, gen: gen,
-      pac: pac ? { x: pac.x, y: pac.y } : null, dir: dir, scared: scared,
-      ghosts: ghosts ? ghosts.map(function (g) { return { x: g.x, y: g.y }; }) : null };
+  window.__tankState = function () {
+    return {
+      running: running, over: over, winner: winner ? dispName(winner.i) : null, interval: interval,
+      bullets: bullets.length, matchNo: matchNo, hpMax: HP, useWeights: useWeights, nowMs: Math.round(nowMs * 100) / 100,
+      mapNo: mapNo, walls: WALLS.length,
+      mapSig: WALLS.map(function (w) { return Math.round(w.x) + ',' + Math.round(w.y) + ',' + Math.round(w.w) + ',' + Math.round(w.h); }).join('|'),
+      spawns: SPAWN.map(function (s) { return { x: Math.round(s.x), y: Math.round(s.y), a: Math.round(s.a * 100) / 100 }; }),
+      weights: TW.map(function (w) { return w.slice(); }),
+      tanks: tanks.map(function (t) {
+        return { name: dispName(t.i), role: t.role, brain: t.brain, hp: t.hp, alive: t.alive, kills: t.kills,
+          shots: t.shots, hits: t.hits, taken: t.taken, note: t.note, err: t.err, x: Math.round(t.x), y: Math.round(t.y), lastAt: t.lastAt, busy: t.busy };
+      })
+    };
+  };
+  window.__tankCfg = function () {
+    return cfgs.map(function (c) { return { name: c.name, role: c.role, base: c.base, model: c.model, hasKey: !!c.key, on: c.on }; });
+  };
+  window.__tankTrain = {
+    start: startTraining,
+    state: function () {
+      return { running: tRunning, gen: tGen, hist: tHist, seat: tSeat, handFit: tHandFit, val: tVal, weights: TW[tSeat] ? TW[tSeat].slice() : null };
+    },
+    evalSeat: evalSeat, sim: simOne, hand: HAND
   };
 
-  reset();
-  drawChart();
+  renderCfg(); buildTanks(); paintRoleHint();
+  if (elPhase) elPhase.textContent = '待开赛';
+  paintSeat(); drawTChart();
+  raf = window.requestAnimationFrame(loop);
 })();
 
 </script>
